@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E9F4FC">
+<title>Screens · Flows 3 &amp; 4 · Medical Cave</title>
+<link rel="preconnect" href="https://rsms.me">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+/* Same theme preference as ui-flows.html; applied before first paint */
+(function(){var t=null;try{t=localStorage.getItem('ui-flows-theme')}catch(e){}
+var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark')t=q;
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+/* ===== Design tokens: identical to ui-flows.html (source of truth: design-specs.md) ===== */
+:root{
+  /* Medical Cave core palette (fixed in both themes) */
+  --c1:#021024; --c2:#052659; --c3:#5483B3; --c4:#7DA0CA; --c5:#C1E8FF; --go:#8DF0A4; --goInk:#021024;
+  --emg:linear-gradient(135deg,#D4202F,#7A0C18); --emgSh:0 6px 16px rgba(143,23,48,.35);
+  /* page ground */
+  --bg:#E9F4FC; --bg2:#CFE8FA; --glass:rgba(255,255,255,.75); --tile1:#FFFFFF; --tile2:#BFE2FA;
+  /* brand roles */
+  --p700:#3F6FA3; --p600:#052659; --p500:#5483B3; --p100:#C1E8FF; --p50:#EAF4FC; --onP:#FFFFFF;
+  /* neutrals */
+  --ink900:#021024; --ink700:#22405F; --ink500:#42607F; --ink400:#7DA0CA;
+  --line:#DCE6F0; --line2:#C6D5E5; --lineS:#6A8DB5;
+  --surface:#FFFFFF; --subtle:#F4F9FD; --canvas:#E4EEF8; --field:#F1F7FD;
+  /* semantic */
+  --ok:#17733F; --okT:#E2F9E8; --okB:#8DF0A4;
+  --warn:#8A5300; --warnT:#FCF1DC; --warnB:#EBC27A;
+  --err:#C21F2E; --errT:#FDECEE; --errB:#F4B7BE;
+  --info:#0B6696; --infoT:#E2F3FC; --infoB:#A6D6F0;
+  --blood:#B4162E; --bloodT:#FCE8EB; --icu:#0B7480; --icuT:#DFF3F4; --nicu:#7A3FA8; --nicuT:#F2E9F8;
+  --r-sm:6px; --r:10px; --r-lg:14px; --r-xl:18px; --r-fr:22px;
+  --sh1:0 1px 2px rgba(2,16,36,.06),0 1px 3px rgba(2,16,36,.08);
+  --sh2:0 10px 30px rgba(2,16,36,.10);
+  --sh3:0 30px 80px rgba(2,16,36,.18);
+  --font:Inter,Cairo,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-ar:Cairo,Inter,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+  /* theme-dependent roles */
+  --frameB:#C6D5E5; --noteBg:#F4F9FD;
+  --okInk:#0F4F2A; --warnInk:#5E3A00; --errInk:#7E1420; --infoInk:#0B4466;
+  --errFill:#C21F2E; --onFill:#FFFFFF; --bloodB:#F2BFC7;
+  --toastBg:#021024; --toastB:transparent; --toastFg:#FFFFFF; --toastIcon:#8DF0A4;
+  --focus:rgba(84,131,179,.25); --errRing:rgba(194,31,46,.14);
+  --scrimBg:rgba(2,16,36,.45); --skel:rgba(255,255,255,.4);
+  --wire-main:#3F6FA3; --wire-alt:#7D93AD; --wire-err:#C21F2E;
+  --frameSh:0 2px 6px rgba(2,16,36,.05),0 20px 50px rgba(2,16,36,.10);
+  --glassHi:inset 0 1px 0 rgba(255,255,255,.7); --glassStrong:rgba(255,255,255,.82); --mark:rgba(5,38,89,.05);
+  color-scheme:light;
+}
+/* ===== Dark theme (Medical Cave dark) ===== */
+html[data-theme="dark"]{
+  --bg:#021024; --bg2:#052659; --glass:rgba(193,232,255,.09); --tile1:#0B2A5C; --tile2:#052659;
+  --p700:#8DB4DE; --p600:#C1E8FF; --p500:#7DA0CA; --p100:#1C3A64; --p50:#12284A; --onP:#021024;
+  --ink900:#E8F5FF; --ink700:#C9DCEE; --ink500:#A9C4DE; --ink400:#6F8DB0;
+  --line:#213656; --line2:#2C4468; --lineS:#5E7FA6;
+  --surface:#10213C; --subtle:#132746; --canvas:#0A1A33; --field:#061529;
+  --ok:#8DF0A4; --okT:#0D2E22; --okB:#1F5A3A;
+  --warn:#F2BC5C; --warnT:#33260E; --warnB:#6E521C;
+  --err:#FF8E9A; --errT:#3A1420; --errB:#7A2836;
+  --info:#7CC8F2; --infoT:#0B2A44; --infoB:#1E557A;
+  --blood:#FF8DA0; --bloodT:#3A1322; --icu:#5FD3DC; --icuT:#0B3036; --nicu:#CFA2F2; --nicuT:#2B1A3C;
+  --sh1:0 1px 2px rgba(0,0,0,.4); --sh2:0 10px 30px rgba(0,0,0,.4); --sh3:0 30px 80px rgba(0,0,0,.55);
+  --frameB:#2C4468; --noteBg:#0E1D36;
+  --okInk:#CBF5D7; --warnInk:#F8DFB2; --errInk:#FFD2D8; --infoInk:#CDEBFB;
+  --errFill:#C21F2E; --onFill:#FFFFFF; --bloodB:#6A2639;
+  --toastBg:#1C3358; --toastB:#2C4468; --toastFg:#FFFFFF; --toastIcon:#8DF0A4;
+  --focus:rgba(193,232,255,.22); --errRing:rgba(255,142,154,.18);
+  --scrimBg:rgba(0,0,0,.6); --skel:rgba(193,232,255,.12);
+  --wire-main:#7DA0CA; --wire-alt:#5E7A9C; --wire-err:#FF8E9A;
+  --frameSh:0 2px 6px rgba(0,0,0,.3),0 20px 50px rgba(0,0,0,.35);
+  --glassHi:inset 0 1px 0 rgba(193,232,255,.08); --glassStrong:rgba(16,33,60,.80); --mark:rgba(193,232,255,.05);
+  color-scheme:dark;
+}
+::view-transition-old(root),::view-transition-new(root){animation-duration:200ms;animation-timing-function:ease}
+.theme-switch{view-transition-name:theme-switch}
+::view-transition-old(theme-switch){display:none}
+::view-transition-new(theme-switch){animation:none}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+::selection{background:var(--p100);color:var(--ink900)}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;min-width:1360px;font:14px/1.6 var(--font);font-variant-numeric:tabular-nums;font-synthesis:none;color:var(--ink700);
+  background:linear-gradient(180deg,var(--bg2),var(--bg) 40%) fixed var(--bg)}
+.glass{background:var(--glass);border:1px solid var(--line);box-shadow:var(--glassHi)}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:12px;height:12px}.ic.l{width:28px;height:28px}
+.id{font-feature-settings:"tnum","zero","cv05","cv08";letter-spacing:.02em}
+
+/* ===== Theme switch (same as ui-flows.html) ===== */
+.theme-switch{position:fixed;top:14px;right:16px;z-index:100;display:grid;grid-template-columns:1fr 1fr;padding:4px;isolation:isolate;
+  background:var(--glassStrong);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh2),var(--glassHi);font:700 12px/1 var(--font)}
+.theme-switch::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--p600);transition:transform 240ms var(--ease-in-out)}
+html[data-theme="dark"] .theme-switch::before{transform:translateX(100%)}
+.theme-switch button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 14px;border-radius:999px;
+  color:var(--ink500);transition:color 160ms ease,transform 160ms var(--ease-out);-webkit-tap-highlight-color:transparent;user-select:none}
+.theme-switch button .ic{width:15px;height:15px}
+.theme-switch button[aria-pressed="true"]{color:var(--onP)}
+.theme-switch button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.theme-switch button:hover:not([aria-pressed="true"]){color:var(--ink900)}}
+.theme-switch button:focus-visible{outline:2px solid var(--p500);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.theme-switch::before{transition:none}}
+
+/* ===== Board chrome (same language as ui-flows.html) ===== */
+.doc-head{position:relative;isolation:isolate;overflow:hidden;width:1280px;margin:16px auto 0;padding:30px 200px 28px 36px;border-radius:30px;box-shadow:var(--sh2),var(--glassHi)}
+.doc-head::after{content:"MEDICAL CAVE";position:absolute;z-index:-1;right:-6px;bottom:-40px;font-weight:800;font-size:160px;line-height:1;letter-spacing:-.03em;color:var(--mark);white-space:nowrap;pointer-events:none;user-select:none}
+.doc-head .kicker{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink900);margin-bottom:14px}
+.doc-head .kicker i{width:7px;height:7px;border-radius:50%;background:#32C36C}
+.doc-head h1{margin:0;font-size:40px;line-height:1.1;color:var(--ink900);font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.doc-head h1 em{font-style:normal;color:var(--p700)}
+.doc-head .meta{color:var(--ink500);font-size:14px;margin-top:10px;max-width:880px}
+.doc-head .meta b{color:var(--ink900)}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:22px}
+.toc h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--ink900)}
+.toc nav{display:flex;flex-wrap:wrap;gap:6px}
+.toc a{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;text-decoration:none;color:var(--ink900);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 3px;
+  transition:border-color 150ms ease,background-color 150ms ease,transform 160ms var(--ease-out)}
+.toc a b{font-family:var(--mono);font-size:10.5px;font-weight:500;min-width:30px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:var(--p600);color:var(--onP)}
+@media (hover:hover) and (pointer:fine){.toc a:hover{border-color:var(--p500);background:var(--p50)}}
+.toc a:active{transform:scale(.97)}
+.toc a:focus-visible{outline:2px solid var(--p500);outline-offset:2px}
+.flow{width:1280px;margin:56px auto 0;scroll-margin-top:16px}
+.fh{display:flex;gap:14px;align-items:flex-start;margin-bottom:24px}
+.fnum{flex:none;width:38px;height:38px;border-radius:50%;background:var(--p600);color:var(--onP);font-weight:800;font-size:16px;display:grid;place-items:center}
+.fh h2{margin:0;font-size:24px;line-height:1.2;color:var(--ink900);font-weight:800;letter-spacing:-.01em;text-transform:uppercase;padding-top:6px}
+.fh p{margin:4px 0 0;font-size:13.5px;color:var(--ink500);max-width:980px}
+.fh .cnt{display:inline-flex;align-items:center;vertical-align:4px;margin-left:10px;height:22px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink500);background:var(--glass);border:1px solid var(--line);box-shadow:var(--glassHi)}
+.req{font-family:var(--mono);font-size:11px;color:var(--p700);background:var(--p50);border:1px solid var(--p100);border-radius:var(--r-sm);padding:0 5px;white-space:nowrap}
+
+/* Screen frame: a 1280 × 800 desktop viewport */
+.sc{margin:0 0 48px;background:var(--surface);border:1px solid var(--frameB);border-radius:var(--r-fr);box-shadow:var(--frameSh);overflow:hidden;scroll-margin-top:16px}
+.sc>figcaption{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--subtle);border-bottom:1px solid var(--frameB);font-size:13px;font-weight:700;color:var(--ink900);white-space:nowrap}
+.sc>figcaption b{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--onP);background:var(--p600);border-radius:999px;padding:1px 8px}
+.sc>figcaption .who{font-size:11.5px;font-weight:700;color:var(--ink500);border:1px solid var(--line2);border-radius:999px;padding:0 9px;background:var(--surface)}
+.sc>figcaption code{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink500);font-weight:400}
+.sc>.note{margin:0;padding:12px 20px;border-top:1px dashed var(--line2);background:var(--noteBg);font-size:13px;color:var(--ink500);line-height:1.55}
+
+/* ===================================================================== */
+/* ===== Product screens: real desktop sizes from design-specs.md ====== */
+/* ===================================================================== */
+.vp{position:relative;height:800px;overflow:hidden;display:grid;grid-template-columns:240px 1fr;grid-template-rows:64px 1fr;
+  font-size:14px;line-height:22px;color:var(--ink700);background:var(--surface)}
+/* Top bar 64 */
+.top{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--subtle)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink900);letter-spacing:-.01em;white-space:nowrap}
+.mark{width:34px;height:34px;border-radius:50%;background:var(--p600);color:var(--onP);display:grid;place-items:center}
+.mark .ic{width:18px;height:18px;stroke-width:3}
+.sp{flex:1}
+.hosp{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;color:var(--ink700);white-space:nowrap}
+.hosp .ic{width:15px;height:15px;color:var(--ink500)}
+.bell{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink700)}
+.bell .ic{width:20px;height:20px}
+.bell em{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--errFill);color:var(--onFill);font:700 11px/15px var(--font);font-style:normal;text-align:center;border:1.5px solid var(--subtle)}
+.me{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border-radius:999px;color:var(--ink500)}
+.me b{display:block;font-size:13.5px;line-height:18px;color:var(--ink900)}
+.me small{display:block;font-size:12px;line-height:16px;color:var(--ink500)}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--c5),var(--c4));color:var(--c2);font-size:13px;font-weight:800;display:grid;place-items:center}
+.av.xl{width:52px;height:52px;font-size:17px}
+/* Side nav 240 */
+.side{display:flex;flex-direction:column;gap:4px;padding:16px 10px;border-right:1px solid var(--line);background:var(--subtle)}
+.nl{display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink500);white-space:nowrap}
+.nl .ic{width:18px;height:18px}
+.nl.on{background:var(--p600);color:var(--onP);font-weight:700}
+.nl em{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--warnT);color:var(--warn);border:1px solid var(--warnB);font:700 12px/18px var(--font);font-style:normal;text-align:center}
+/* Content */
+.content{position:relative;min-width:0;padding:32px;overflow:hidden}
+.page{max-width:1200px}
+.narrow{max-width:760px}
+.form{max-width:560px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.ph h1{margin:0;font-size:24px;line-height:32px;font-weight:800;letter-spacing:-.01em;color:var(--ink900)}
+.lead{margin:-14px 0 24px;font-size:14px;color:var(--ink500)}
+h2.t{margin:0;font-size:20px;line-height:28px;font-weight:700;color:var(--ink900)}
+h3.t{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--ink900)}
+.muted{color:var(--ink500)}.small{font-size:13px;line-height:20px}
+.row{display:flex;align-items:center;gap:8px}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--p700);margin-bottom:14px}
+.back .ic{width:15px;height:15px}
+.audit{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink500);margin-bottom:14px}
+.audit .ic{width:14px;height:14px}
+
+/* Buttons: pill, 700 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:700;white-space:nowrap}
+.btn .ic{width:16px;height:16px}
+.btn.sm{height:32px;padding:0 13px;font-size:13px;gap:6px}
+.btn.sm .ic{width:14px;height:14px}
+.btn.p{background:var(--p600);color:var(--onP)}
+.btn.s{background:transparent;border-color:var(--line2);color:var(--ink900)}
+.btn.g{color:var(--p700);padding:0 10px}
+.btn.do{background:transparent;border-color:var(--errB);color:var(--err)}
+.btn.dis{opacity:.4}
+.btns{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+
+/* Chips and badges: 24 high */
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700;white-space:nowrap}
+.chip .ic{width:12px;height:12px;stroke-width:2.5}
+.c-ok{color:var(--ok);background:var(--okT);border-color:var(--okB)}
+.c-warn{color:var(--warn);background:var(--warnT);border-color:var(--warnB)}
+.c-err{color:var(--err);background:var(--errT);border-color:var(--errB)}
+.c-info{color:var(--info);background:var(--infoT);border-color:var(--infoB)}
+.c-teal{color:var(--p700);background:var(--p50);border-color:var(--p100)}
+.c-neu{color:var(--ink700);background:var(--canvas);border-color:var(--line2)}
+.rb{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.rb .ic{width:15px;height:15px}
+.rb.blood{color:var(--blood);background:var(--bloodT);border:1px solid var(--bloodB)}
+
+/* Banners and toasts */
+.ban{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border:1px solid;border-radius:var(--r-lg);font-size:13px;line-height:20px}
+.ban .ic{width:16px;height:16px;margin-top:2px}
+.ban b{display:block;font-size:13.5px}
+.b-info{color:var(--infoInk);background:var(--infoT);border-color:var(--infoB)}.b-info .ic{color:var(--info)}
+.b-warn{color:var(--warnInk);background:var(--warnT);border-color:var(--warnB)}.b-warn .ic{color:var(--warn)}
+.b-neu{color:var(--ink700);background:var(--subtle);border-color:var(--line)}.b-neu .ic{color:var(--ink500)}
+/* Toast: top-right of the content area, frosted */
+.toast{position:absolute;z-index:4;top:20px;right:24px;display:flex;align-items:center;gap:10px;padding:12px 14px 12px 16px;border-radius:16px;border:1px solid var(--toastB);
+  background:color-mix(in srgb,var(--toastBg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--toastFg);font-size:14px;font-weight:600;box-shadow:var(--sh2)}
+.toast>.ic{width:18px;height:18px;color:var(--toastIcon)}
+.toast .x{margin-left:6px;opacity:.7}
+.toast .x .ic{width:14px;height:14px}
+
+/* Cards and lists */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px}
+.card+.card{margin-top:16px}
+.card h3.t{margin-bottom:12px}
+.card.pad0{padding:4px 24px}
+.card.warnc{border-color:var(--warnB);background:linear-gradient(180deg,var(--warnT),var(--surface) 70%)}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin:20px 0 4px}
+.tabs span{display:flex;align-items:center;gap:6px;padding:10px 0;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:14px;font-weight:600;color:var(--ink500);white-space:nowrap}
+.tabs span i{font-style:normal;font-size:12px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--canvas);color:var(--ink500);display:grid;place-items:center}
+.tabs .on{color:var(--ink900);font-weight:700;border-color:var(--p600)}
+.tabs .on i{background:var(--p600);color:var(--onP)}
+.tabbar{display:flex;align-items:flex-end;gap:16px}
+.tabbar .tabs{flex:1;margin-bottom:0}
+.tabbar .btn{margin-bottom:8px}
+/* Medical entry row */
+.ent{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ent:last-child{border-bottom:0}
+.ent .tx{flex:1;min-width:0}
+.ent .tx b{display:block;font-size:14.5px;line-height:22px;font-weight:700;color:var(--ink900)}
+.ent .tx>span{display:block;font-size:13px;line-height:20px;color:var(--ink500)}
+.ent .tx .pend{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--ink700)}
+.ent.new{margin:0 -16px;padding:16px 16px 16px 13px;border-left:3px solid var(--p500);border-radius:0 14px 14px 0;background:var(--p50)}
+.vt{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:2px}
+.vt>div{font-size:13px;color:var(--ink500)}
+.vt>div strong{font-size:16px;font-weight:700;color:var(--ink900);margin-right:4px}
+/* Patient strip: tile gradient, radius 16 */
+.pstrip{display:flex;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,var(--tile1),var(--tile2))}
+.pstrip .nm{font-size:18px;line-height:26px;font-weight:800;color:var(--ink900)}
+.pstrip .sub{font-size:13.5px;color:var(--ink500)}
+.pstrip .rb{margin-left:auto}
+.flags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Notifications */
+.nt{position:relative;display:flex;gap:14px;padding:16px 28px 16px 0;border-bottom:1px solid var(--line)}
+.nt:last-child{border-bottom:0}
+.nt .ico{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.nt .ico .ic{width:16px;height:16px}
+.nt .tx{flex:1;font-size:13.5px;line-height:21px;color:var(--ink700)}
+.nt .tx b{display:block;font-size:14px;color:var(--ink900);font-weight:700}
+.nt .tx .btn{margin-top:10px}
+.nt time{font-size:12px;color:var(--ink500);white-space:nowrap}
+.nt.unread::after{content:"";position:absolute;right:4px;top:24px;width:8px;height:8px;border-radius:50%;background:var(--p500)}
+.nt.read .tx b{font-weight:600}
+.nt.emg{margin:0 -24px;padding-left:24px;padding-right:52px;background:radial-gradient(120% 100% at 0 0,rgba(212,32,47,.09),transparent 60%)}
+.nt.emg::after{right:28px}
+.ico.info{background:var(--infoT);color:var(--info)}.ico.ok{background:var(--okT);color:var(--ok)}
+.ico.warn{background:var(--warnT);color:var(--warn)}.ico.err{background:var(--errT);color:var(--err)}
+.ico.teal{background:var(--p50);color:var(--p700)}
+.group{margin:18px 0 0;font-size:12.5px;font-weight:600;color:var(--ink500)}
+/* Key / value */
+.kv{display:grid;grid-template-columns:130px 1fr;gap:10px 16px;margin:0;font-size:14px}
+.kv dt{color:var(--ink500)}.kv dd{margin:0;color:var(--ink900);font-weight:600}
+/* Amendment diff */
+.dif{border:1px solid;border-radius:var(--r-lg);padding:12px 16px;margin-bottom:8px;font-size:15px;line-height:22px}
+.dif small{display:block;font-size:12.5px;font-weight:600;margin-bottom:2px;opacity:.85}
+.dif.old{background:var(--errT);border-color:var(--errB);color:var(--errInk)}
+.dif.old span{text-decoration:line-through}
+.dif.new{background:var(--okT);border-color:var(--okB);color:var(--okInk);font-weight:700}
+.dif-arrow{display:flex;justify-content:center;color:var(--ink400);margin:-2px 0 6px}
+/* Version history */
+.vsteps{list-style:none;margin:8px 0 0;padding:0}
+.vsteps li{position:relative;padding:0 0 22px 32px;font-size:13.5px;line-height:21px;color:var(--ink500)}
+.vsteps li b{display:block;font-size:15px;line-height:22px;color:var(--ink900);font-weight:700}
+.vsteps li::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);background:var(--surface);z-index:1}
+.vsteps li::after{content:"";position:absolute;left:10px;top:18px;bottom:0;width:2px;background:var(--line)}
+.vsteps li:last-child{padding-bottom:0}.vsteps li:last-child::after{display:none}
+.vsteps li.done::before{background:var(--p500);border-color:var(--p500)}
+.vsteps li.done::after{background:var(--p500)}
+/* Table: solid, never glass */
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--ink500);padding:10px 16px;background:var(--subtle);border-block:1px solid var(--line)}
+.tbl th:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}.tbl th:last-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--ink900);vertical-align:middle}
+.tbl td small{display:block;font-size:13px;color:var(--ink500)}
+.tbl tr.hl td{background:var(--p50)}
+.tbl tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--p500)}
+/* Form fields: 44 high, filled, radius 14 */
+.fld{margin-bottom:16px}
+.fld>label{display:block;font-size:12.5px;line-height:16px;font-weight:600;color:var(--ink500);margin-bottom:6px}
+.fld>label i{font-style:normal;color:var(--err)}
+.in{height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--lineS);border-radius:var(--r-lg);background:var(--field);font-size:14px;color:var(--ink900);white-space:nowrap;overflow:hidden}
+.in.id{font-size:15px}
+.in .unit{margin-left:auto;font-size:13px;color:var(--ink500)}
+.in.sel::after{content:"";margin-left:auto;flex:none;width:7px;height:7px;border-right:1.75px solid var(--ink500);border-bottom:1.75px solid var(--ink500);transform:translateY(-2px) rotate(45deg)}
+.in.ta{height:auto;min-height:76px;align-items:flex-start;padding:11px 14px;white-space:normal;line-height:22px}
+.in.focus{border-color:var(--p500);box-shadow:0 0 0 3px var(--focus)}
+.in .caret{width:1.5px;height:20px;background:var(--ink900);margin-left:-6px}
+.fld.err .in{border-color:var(--err);box-shadow:0 0 0 3px var(--errRing)}
+.msg{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:12.5px;color:var(--err)}
+.msg .ic{width:13px;height:13px}
+.hint{margin-top:6px;font-size:12.5px;line-height:18px;color:var(--ink500)}
+.hint.ok{display:flex;align-items:center;gap:5px;color:var(--ok);font-weight:600}
+.hint.ok .ic{width:14px;height:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+.lookup{display:flex;gap:10px}
+.lookup .in{flex:1}
+.lookup .btn{height:44px}
+.sw{display:flex;align-items:center;gap:12px;margin:0 0 20px;font-size:14px;font-weight:600;color:var(--ink900)}
+.sw::before{content:"";flex:none;width:36px;height:20px;border-radius:999px;background:var(--line2)}
+.sw.on::before{background:var(--p600) radial-gradient(circle at 26px 10px,var(--onP) 7px,transparent 7.5px)}
+.sw small{display:block;font-size:12.5px;font-weight:400;color:var(--ink500)}
+/* Segmented control: pill */
+.seg{display:flex;gap:2px;padding:3px;margin-bottom:20px;border:1px solid var(--line);border-radius:999px;background:var(--field)}
+.seg span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink500)}
+.seg .on{background:var(--p600);color:var(--onP);font-weight:700}
+/* Dialog over scrim: frosted glass */
+.scrim{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:var(--scrimBg)}
+.dlg{width:480px;padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--glassStrong);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:var(--sh3),var(--glassHi)}
+.dlg.lg{width:560px}
+.dlg .dsub{margin:2px 0 20px;font-size:13.5px;color:var(--ink500)}
+.dlg .btns{margin-top:20px}
+/* Empty and error states */
+.empty{max-width:440px;margin:96px auto 0;text-align:center}
+.ring{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center}
+.ring .ic{width:24px;height:24px}
+.ring.neu{background:radial-gradient(circle at 50% 40%,var(--tile1),var(--tile2));border:1px solid var(--line);color:var(--ink700)}
+.ring.err{background:var(--errT);color:var(--err)}
+.empty h2{margin:0 0 6px;font-size:20px;line-height:28px;font-weight:800;color:var(--ink900)}
+.empty p{margin:0;font-size:15px;line-height:24px;color:var(--ink500)}
+.empty .btns{justify-content:center}
+.strong{color:var(--ink900);font-weight:700}
+.lnk{color:var(--p700);font-weight:700}
+.sidecard h3.t{font-size:15px}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:19px;color:var(--ink500)}
+.mini li:last-child{border-bottom:0;padding-bottom:0}
+.mini li b{display:block;color:var(--ink900);font-weight:600}
+.mini .ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.mini .ico .ic{width:13px;height:13px}
+/* Prototype links: buttons that lead to another screen on this page */
+[data-go]{cursor:pointer;transition:transform 160ms var(--ease-out),filter 150ms ease}
+[data-go]:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){[data-go]:hover{filter:brightness(1.12)}}
+[data-go]:focus-visible{outline:2px solid var(--p500);outline-offset:2px}
+.sc.flash{box-shadow:var(--frameSh),0 0 0 3px var(--p500);transition:box-shadow 200ms ease}
+.sc{transition:box-shadow 600ms ease}
+</style>
+</head>
+<body>
+
+<!-- ===== Icon sprite (same set as ui-flows.html, plus chevron-down) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 10h3M15 14h3M6 16c.6-1.2 1.7-1.8 3-1.8s2.4.6 3 1.8"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M10 8h4M12 6v4"/><path d="M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-usercheck" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></symbol>
+  <symbol id="i-baby" viewBox="0 0 24 24"><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-arrowur" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 19v-7a5 5 0 0 1 10 0v7"/><path d="M4 19h16v2.5H4z"/><path d="M12 2.5v2.2M4.6 5.6l1.6 1.5M19.4 5.6l-1.6 1.5M12 9v4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+</svg>
+  <symbol id="i-chevd" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-arrowd" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+</svg>
+
+<div class="theme-switch" role="group" aria-label="Colour theme">
+  <button type="button" data-set-theme="light" aria-pressed="false"><svg class="ic"><use href="#i-sun"/></svg>Light</button>
+  <button type="button" data-set-theme="dark" aria-pressed="false"><svg class="ic"><use href="#i-moon"/></svg>Dark</button>
+</div>
+
+<header class="doc-head glass">
+  <span class="kicker"><i></i>Design reference · static screens</span>
+  <h1>Medical Cave · <em>Screens</em></h1>
+  <div class="meta">Full-size desktop screens (1280&nbsp;×&nbsp;800, 240&nbsp;px side nav) for <b>Flow 3</b> and <b>Flow 4</b> of <b>ui-flows.html</b>. Sizes, colours and components follow <b>design-specs.md</b>; the same light / dark switch applies. Each screen keeps its step number from the flow board.</div>
+  <div class="toc">
+    <div><h4>Flow 3 · Patient: own record, notifications &amp; amendment approval</h4><nav>
+      <a href="#s3-1"><b>3.1</b>My Record</a><a href="#s3-2"><b>3.2</b>Notifications</a><a href="#s3-3"><b>3.3</b>Review amendment</a><a href="#s3-4"><b>3.4</b>Version history</a><a href="#s3-5"><b>3.5</b>Amendments · history</a>
+    </nav></div>
+    <div><h4>Flow 4 · Staff: patient lookup, add entries, amend</h4><nav>
+      <a href="#s4-1"><b>4.1</b>Patient Lookup</a><a href="#s4-2"><b>4.2</b>Patient record</a><a href="#s4-3"><b>4.3</b>Add entry</a><a href="#s4-4"><b>4.4</b>Entry saved</a><a href="#s4-5"><b>4.5</b>Amend entry</a><a href="#s4-6"><b>4.6</b>Amendment pending</a><a href="#s4-7"><b>4.7</b>Outcome</a><a href="#s4-8"><b>4.8</b>Not found</a><a href="#s4-9"><b>4.9</b>New patient</a><a href="#s4-10"><b>4.10</b>No access</a>
+    </nav></div>
+  </div>
+</header>
+
+<!-- ================================================================== -->
+<!-- FLOW 3 · Patient                                                    -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-3">
+  <header class="fh"><span class="fnum">3</span><div>
+    <h2>Patient: own record, notifications &amp; amendment approval</h2>
+    <p>Patient · <span class="req">FR-REC-01</span> <span class="req">FR-MED-06…09</span> <span class="req">FR-NOT-01</span> The record is read-only; the patient approves or rejects doctors' amendments.</p>
+  </div></header>
+
+  <figure class="sc" id="s3-1">
+    <figcaption><b>3.1</b>My Record<span class="who">Patient</span><code>/record</code></figcaption>
+    <div class="vp" data-role="patient" data-nav="record" data-user="MA" data-badge="4" data-pend="1">
+      <div class="ph"><h1>My health record</h1><span class="chip c-neu"><svg class="ic"><use href="#i-lock"/></svg>Read-only</span></div>
+      <div class="cols">
+        <div>
+          <div class="pstrip"><span class="av xl">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub"><span class="id">29503140102335</span> · 31 years · Female</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>Blood type O+</span></div>
+          <div class="tabs"><span>Diagnoses <i>3</i></span><span class="on">Medications <i>3</i></span><span>Treatments <i>1</i></span><span>Lab results <i>6</i></span></div>
+          <div class="ent"><div class="tx"><b>Metformin 500&nbsp;mg · twice daily</b><span>Dr. Laila Mostafa · Al-Noor General Hospital · 14 Mar 2025</span></div><span class="chip c-warn"><svg class="ic"><use href="#i-clock"/></svg>Change awaiting you</span><span class="chip c-neu">v1</span></div>
+          <div class="ent"><div class="tx"><b>Amlodipine 5&nbsp;mg · once daily</b><span>Dr. Karim Hassan · Al-Noor General Hospital · 9 Sep 2026</span></div><span class="chip c-neu">v1</span></div>
+          <div class="ent"><div class="tx"><b>Atorvastatin 20&nbsp;mg · at night</b><span>Dr. Karim Hassan · Al-Noor General Hospital · 9 Sep 2026</span></div><span class="chip c-neu">v1</span></div>
+        </div>
+        <aside>
+          <div class="card warnc sidecard">
+            <h3 class="t">1 change awaiting your approval</h3>
+            <p class="small" style="margin:0 0 14px">Dr. Karim Hassan wants to change <b class="strong">Metformin 500&nbsp;mg → 850&nbsp;mg</b>.</p>
+            <span data-go="s3-3" class="btn p sm">Review change</span>
+          </div>
+          <div class="card sidecard">
+            <h3 class="t">Recent access</h3>
+            <ul class="mini">
+              <li><span class="ico info"><svg class="ic"><use href="#i-eye"/></svg></span><div><b>Dr. Karim Hassan</b>Al-Noor General · today, 10:42</div></li>
+              <li><span class="ico err"><svg class="ic"><use href="#i-alert"/></svg></span><div><b>Emergency access</b>Dr. Youssef Samir · Nile Medical Center · 1 Dec</div></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-REC-01</span> Every entry shows author, hospital and date. There are no edit controls for patients anywhere. The side panel repeats items from Notifications so a pending change is visible from the landing page.</p>
+  </figure>
+
+  <figure class="sc" id="s3-2">
+    <figcaption><b>3.2</b>Notifications<span class="who">Patient</span><code>/notifications</code></figcaption>
+    <div class="vp" data-role="patient" data-nav="notif" data-user="MA" data-badge="4" data-pend="1">
+      <div class="narrow">
+        <div class="ph"><h1>Notifications</h1></div>
+        <div class="tabs" style="margin-top:0"><span class="on">All</span><span>Unread <i>4</i></span></div>
+        <div class="card pad0" style="margin-top:16px">
+          <div class="nt unread"><span class="ico warn"><svg class="ic"><use href="#i-pen"/></svg></span><div class="tx"><b>Change awaiting your approval</b>Dr. Karim Hassan wants to change Metformin 500&nbsp;mg → 850&nbsp;mg.<br><span data-go="s3-3" class="btn p sm">Review change</span></div><time>10:51</time></div>
+          <div class="nt unread"><span class="ico teal"><svg class="ic"><use href="#i-activity"/></svg></span><div class="tx"><b>New entry added</b>Nurse Salma Fathy added vitals · Al-Noor General Hospital.</div><time>10:47</time></div>
+          <div class="nt unread"><span class="ico info"><svg class="ic"><use href="#i-eye"/></svg></span><div class="tx"><b>Your record was viewed</b>Dr. Karim Hassan · Doctor · Al-Noor General Hospital.</div><time>10:42</time></div>
+          <div class="nt unread emg"><span class="ico err"><svg class="ic"><use href="#i-alert"/></svg></span><div class="tx"><b>Emergency access to your record</b>Dr. Youssef Samir · licence <span class="id">77120</span> · Nile Medical Center. Reason: “Unconscious on arrival.”</div><time>1 Dec</time></div>
+          <div class="nt read"><span class="ico teal"><svg class="ic"><use href="#i-activity"/></svg></span><div class="tx"><b>New entry added</b>Dr. Karim Hassan added Amlodipine 5&nbsp;mg · Al-Noor General Hospital.</div><time>9 Sep</time></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-NOT-01</span> Record views, new entries, pending amendments and emergency access. Emergency items always use the danger style (red icon and corner glow), read or unread.</p>
+  </figure>
+
+  <figure class="sc" id="s3-3">
+    <figcaption><b>3.3</b>Review amendment<span class="who">Patient</span><code>/amendments/:id</code></figcaption>
+    <div class="vp" data-role="patient" data-nav="amend" data-user="MA" data-badge="3" data-pend="1">
+      <span data-go="s3-5" class="back"><svg class="ic"><use href="#i-back"/></svg>Pending amendments</span>
+      <div class="ph" style="margin-bottom:4px"><h1>Review a change to your record</h1></div>
+      <p class="muted" style="margin:0 0 24px">Medication · proposed by Dr. Karim Hassan, Al-Noor General Hospital · 2 Dec 2026, 10:51</p>
+      <div class="cols">
+        <div class="card">
+          <div class="dif old"><small>Current · v1</small><span>Metformin 500&nbsp;mg · twice daily</span></div>
+          <div class="dif-arrow"><svg class="ic"><use href="#i-arrowd"/></svg></div>
+          <div class="dif new"><small>Proposed</small>Metformin 850&nbsp;mg · twice daily</div>
+          <dl class="kv" style="margin:20px 0"><dt>Doctor's reason</dt><dd>HbA1c 8.1% on 28 Nov; dose increase.</dd></dl>
+          <div class="ban b-info"><svg class="ic"><use href="#i-info"/></svg><div>Approving saves a new version; the current one stays in your history. Rejecting leaves the entry unchanged.</div></div>
+          <div class="btns"><span data-go="s3-5" class="btn do">Reject</span><span data-go="s3-4" class="btn p"><svg class="ic"><use href="#i-check"/></svg>Approve change</span></div>
+        </div>
+        <aside class="card sidecard">
+          <h3 class="t">About this entry</h3>
+          <dl class="kv" style="grid-template-columns:96px 1fr;font-size:13.5px">
+            <dt>Category</dt><dd>Medication</dd>
+            <dt>Added by</dt><dd>Dr. Laila Mostafa</dd>
+            <dt>Hospital</dt><dd>Al-Noor General</dd>
+            <dt>Added on</dt><dd>14 Mar 2025</dd>
+            <dt>Versions</dt><dd>1</dd>
+          </dl>
+        </aside>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-MED-07</span> Approve is the primary action; Reject is the danger outline on its left. There is no timeout or proxy approver yet <span class="req">A-3</span>.</p>
+  </figure>
+
+  <figure class="sc" id="s3-4">
+    <figcaption><b>3.4</b>Entry · version history<span class="who">Patient</span><code>/record/entries/:id</code></figcaption>
+    <div class="vp" data-role="patient" data-nav="record" data-user="MA" data-badge="3">
+      <div class="toast" role="status"><svg class="ic"><use href="#i-check"/></svg>Change approved · saved as version 2<span class="x"><svg class="ic"><use href="#i-x"/></svg></span></div>
+      <div class="narrow">
+        <span data-go="s3-1" class="back"><svg class="ic"><use href="#i-back"/></svg>Medications</span>
+        <div class="ph"><h1>Metformin 850&nbsp;mg · twice daily</h1><span class="chip c-ok"><svg class="ic"><use href="#i-check"/></svg>Current · v2</span></div>
+        <div class="card">
+          <h3 class="t row" style="gap:8px"><svg class="ic" style="color:var(--ink500)"><use href="#i-history"/></svg>Version history</h3>
+          <ul class="vsteps">
+            <li class="done"><b>v2 · Metformin 850&nbsp;mg · twice daily</b>Dr. Karim Hassan · Al-Noor General Hospital<br>Approved by you · 2 Dec 2026, 10:58</li>
+            <li><b>v1 · Metformin 500&nbsp;mg · twice daily</b>Dr. Laila Mostafa · Al-Noor General Hospital · 14 Mar 2025</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-MED-08</span> <span class="req">NFR-INT-01</span> Versions are never overwritten; the newest is first. The doctor gets a confirmation (4.7).</p>
+  </figure>
+
+  <figure class="sc" id="s3-5">
+    <figcaption><b>3.5</b>Pending amendments · history<span class="who">Patient</span><code>/amendments</code></figcaption>
+    <div class="vp" data-role="patient" data-nav="amend" data-user="MA" data-badge="3">
+      <div class="toast" role="status"><svg class="ic"><use href="#i-info"/></svg>You rejected the change. The entry is unchanged.<span class="x"><svg class="ic"><use href="#i-x"/></svg></span></div>
+      <div class="ph"><h1>Pending amendments</h1></div>
+      <div class="tabs" style="margin:0 0 20px"><span>Pending <i>0</i></span><span class="on">History <i>2</i></span></div>
+      <table class="tbl">
+        <thead><tr><th>Entry</th><th>Change</th><th>Proposed by</th><th>Proposed</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Metformin<small>Medication</small></td><td>500&nbsp;mg → 850&nbsp;mg · twice daily</td><td>Dr. Karim Hassan<small>Al-Noor General</small></td><td>2 Dec 2026</td><td><span class="chip c-err"><svg class="ic"><use href="#i-x"/></svg>Rejected</span></td></tr>
+          <tr><td>Hypertension<small>Diagnosis</small></td><td>Stage 1 → Stage 2</td><td>Dr. Laila Mostafa<small>Al-Noor General</small></td><td>3 Oct 2026</td><td><span class="chip c-ok"><svg class="ic"><use href="#i-check"/></svg>Approved</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><span class="req">FR-MED-09</span> This is the reject branch of 3.3 (3.4 is the approve branch). The just-decided row is highlighted for the session. The doctor sees <b>“Update rejected”</b> (4.7).</p>
+  </figure>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 4 · Staff                                                      -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-4">
+  <header class="fh"><span class="fnum">4</span><div>
+    <h2>Staff: patient lookup, add entries, amend</h2>
+    <p>Doctor, Nurse · <span class="req">FR-REC-02…06</span> <span class="req">FR-MED-01…06</span> <span class="req">FR-AUTH-05</span> Every view is logged and notified; new entries save directly; amendments wait for the patient.</p>
+  </div></header>
+
+  <figure class="sc" id="s4-1">
+    <figcaption><b>4.1</b>Patient Lookup<span class="who">Doctor / Nurse</span><code>/patients</code></figcaption>
+    <div class="vp" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+      <div class="form">
+        <div class="ph"><h1>Patient lookup</h1></div>
+        <p class="lead">Find a patient by national ID.</p>
+        <div class="card">
+          <div class="fld" style="margin:0"><label>National ID</label>
+            <div class="lookup"><div class="in id focus">29503140102335<span class="caret"></span></div><span data-go="s4-2" class="btn p"><svg class="ic"><use href="#i-search"/></svg>Look up</span></div>
+            <div class="hint">14 digits, as printed on the national ID card.</div>
+          </div>
+        </div>
+        <div class="ban b-neu" style="margin-top:16px"><svg class="ic"><use href="#i-shield"/></svg><div>Opening a record is logged with your name, role and hospital, and the patient is notified.</div></div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-REC-02</span> No recent-patients list (privacy). Any doctor or nurse can open any record today <span class="req">A-2</span>.</p>
+  </figure>
+
+  <figure class="sc" id="s4-2">
+    <figcaption><b>4.2</b>Patient record<span class="who">Doctor / Nurse</span><code>/patients/:nid</code></figcaption>
+    <div class="vp" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+      <div class="page" style="max-width:960px">
+        <div class="audit"><svg class="ic"><use href="#i-eye"/></svg>View logged · patient notified · 10:42</div>
+        <div class="pstrip"><span class="av xl">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub"><span class="id">29503140102335</span> · 31 years · Female</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>Blood type O+</span></div>
+        <div class="flags"><span class="chip c-err"><svg class="ic"><use href="#i-alert"/></svg>Allergy: Penicillin</span><span class="chip c-err"><svg class="ic"><use href="#i-alert"/></svg>Allergy: Sulfa</span><span class="chip c-warn">Type 2 diabetes</span><span class="chip c-warn">Hypertension</span></div>
+        <div class="tabbar"><div class="tabs"><span>Diagnoses <i>3</i></span><span class="on">Medications <i>3</i></span><span>Treatments <i>1</i></span><span>Labs <i>6</i></span><span>Vitals <i>4</i></span><span>Notes <i>2</i></span></div><span data-go="s4-3" class="btn p sm"><svg class="ic"><use href="#i-plus"/></svg>Add entry</span></div>
+        <div class="ent"><div class="tx"><b>Metformin 500&nbsp;mg · twice daily</b><span>Dr. Laila Mostafa · Al-Noor General Hospital · 14 Mar 2025 · v1</span></div><span data-go="s4-5" class="btn g sm" data-doc><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+        <div class="ent"><div class="tx"><b>Amlodipine 5&nbsp;mg · once daily</b><span>Dr. Karim Hassan · Al-Noor General Hospital · 9 Sep 2026 · v1</span></div><span class="btn g sm" data-doc><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+        <div class="ent"><div class="tx"><b>Atorvastatin 20&nbsp;mg · at night</b><span>Dr. Karim Hassan · Al-Noor General Hospital · 9 Sep 2026 · v1</span></div><span class="btn g sm" data-doc><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-REC-04/05</span> Allergies and chronic conditions sit directly under the patient strip. “Amend” renders for doctors only; a nurse calling it gets <b>“Access denied”</b> <span class="req">FR-MED-05</span>.</p>
+  </figure>
+
+  <figure class="sc" id="s4-3">
+    <figcaption><b>4.3</b>Add entry (nurse)<span class="who">Nurse</span><code>modal</code></figcaption>
+    <div class="vp" data-role="nurse" data-nav="lookup" data-user="SF" data-hosp="Al-Noor General" data-under="s4-2">
+      <div class="dlg" role="dialog" aria-modal="true" aria-label="Add entry">
+        <h2 class="t">Add entry</h2>
+        <p class="dsub">Mona Adel Ibrahim · <span class="id">29503140102335</span></p>
+        <div class="seg"><span>Nursing note</span><span>Lab result</span><span class="on">Vitals</span></div>
+        <div class="g3">
+          <div class="fld"><label>Blood pressure</label><div class="in">128 / 84<span class="unit">mmHg</span></div></div>
+          <div class="fld err"><label>Blood glucose</label><div class="in">12o<span class="unit">mg/dL</span></div><div class="msg"><svg class="ic"><use href="#i-alert"/></svg>Enter a number</div></div>
+          <div class="fld"><label>Pulse</label><div class="in">76<span class="unit">bpm</span></div></div>
+        </div>
+        <div class="hint" style="margin-top:0">Saved with your name, Al-Noor General Hospital and the time. The patient is notified.</div>
+        <div class="btns"><span data-go="s4-2" class="btn s">Cancel</span><span data-go="s4-4" class="btn p">Save entry</span></div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-MED-02/03</span> Nurse categories shown; doctors get Diagnosis · Medication · Treatment <span class="req">FR-MED-01</span>. Validation runs on blur and on submit. The record behind is the nurse's view of 4.2 (no Amend buttons).</p>
+  </figure>
+
+  <figure class="sc" id="s4-4">
+    <figcaption><b>4.4</b>Entry saved<span class="who">Nurse</span><code>/patients/:nid</code></figcaption>
+    <div class="vp" data-role="nurse" data-nav="lookup" data-user="SF" data-hosp="Al-Noor General">
+      <div class="toast" role="status"><svg class="ic"><use href="#i-check"/></svg>Vitals saved · patient notified<span class="x"><svg class="ic"><use href="#i-x"/></svg></span></div>
+      <div class="page" style="max-width:960px">
+        <div class="audit"><svg class="ic"><use href="#i-eye"/></svg>View logged · patient notified · 10:44</div>
+        <div class="pstrip"><span class="av xl">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub"><span class="id">29503140102335</span> · 31 years · Female</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>Blood type O+</span></div>
+        <div class="flags"><span class="chip c-err"><svg class="ic"><use href="#i-alert"/></svg>Allergy: Penicillin</span><span class="chip c-err"><svg class="ic"><use href="#i-alert"/></svg>Allergy: Sulfa</span><span class="chip c-warn">Type 2 diabetes</span><span class="chip c-warn">Hypertension</span></div>
+        <div class="tabbar"><div class="tabs"><span>Diagnoses <i>3</i></span><span>Medications <i>3</i></span><span>Treatments <i>1</i></span><span>Labs <i>6</i></span><span class="on">Vitals <i>5</i></span><span>Notes <i>2</i></span></div><span class="btn p sm"><svg class="ic"><use href="#i-plus"/></svg>Add entry</span></div>
+        <div>
+          <div class="ent new"><div class="tx"><div class="vt"><div><strong>128/84</strong>mmHg BP</div><div><strong>126</strong>mg/dL glucose</div><div><strong>76</strong>bpm pulse</div></div><span>Salma Fathy (Nurse) · Al-Noor General Hospital · 2 Dec 2026, 10:47</span></div><span class="chip c-teal">New</span></div>
+          <div class="ent"><div class="tx"><div class="vt"><div><strong>135/88</strong>mmHg BP</div><div><strong>141</strong>mg/dL glucose</div><div><strong>80</strong>bpm pulse</div></div><span>Salma Fathy (Nurse) · Al-Noor General Hospital · 28 Nov 2026</span></div></div>
+          <div class="ent"><div class="tx"><div class="vt"><div><strong>131/86</strong>mmHg BP</div><div><strong>138</strong>mg/dL glucose</div><div><strong>78</strong>bpm pulse</div></div><span>Salma Fathy (Nurse) · Al-Noor General Hospital · 21 Nov 2026</span></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-MED-04</span> Saved directly with author, hospital and timestamp, and logged. The new entry keeps its bar and tint for the session. Nurses can't correct their own entries yet <span class="req">A-16</span>.</p>
+  </figure>
+
+  <figure class="sc" id="s4-5">
+    <figcaption><b>4.5</b>Amend entry<span class="who">Doctor</span><code>modal</code></figcaption>
+    <div class="vp" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General" data-under="s4-2">
+      <div class="dlg lg" role="dialog" aria-modal="true" aria-label="Amend entry">
+        <h2 class="t">Amend entry · Medication</h2>
+        <p class="dsub">Mona Adel Ibrahim · <span class="id">29503140102335</span></p>
+        <dl class="kv" style="margin-bottom:20px;font-size:13.5px;grid-template-columns:110px 1fr"><dt>Current (v1)</dt><dd>Metformin 500&nbsp;mg · twice daily</dd></dl>
+        <div class="g2">
+          <div class="fld"><label>Dose <i>*</i></label><div class="in focus">850<span class="caret"></span><span class="unit">mg</span></div></div>
+          <div class="fld"><label>Frequency <i>*</i></label><div class="in sel">Twice daily</div></div>
+        </div>
+        <div class="fld"><label>Reason for change <i>*</i></label><div class="in ta">HbA1c 8.1% on 28 Nov; dose increase.</div></div>
+        <div class="ban b-warn"><svg class="ic"><use href="#i-clock"/></svg><div>Not applied until the patient approves. The current version is kept.</div></div>
+        <div class="btns"><span data-go="s4-2" class="btn s">Cancel</span><span data-go="s4-6" class="btn p"><svg class="ic"><use href="#i-send"/></svg>Send for approval</span></div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-MED-05/06</span> Doctors only. The approval notice (warning, clock) sits above the action because nothing changes until the patient decides.</p>
+  </figure>
+
+  <figure class="sc" id="s4-6">
+    <figcaption><b>4.6</b>Amendment pending<span class="who">Doctor</span><code>/patients/:nid</code></figcaption>
+    <div class="vp" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+      <div class="toast" role="status"><svg class="ic"><use href="#i-send"/></svg>Sent to Mona Adel Ibrahim for approval<span class="x"><svg class="ic"><use href="#i-x"/></svg></span></div>
+      <div class="page" style="max-width:960px">
+        <div class="audit"><svg class="ic"><use href="#i-eye"/></svg>View logged · patient notified · 10:42</div>
+        <div class="pstrip"><span class="av xl">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub"><span class="id">29503140102335</span> · 31 years · Female</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>Blood type O+</span></div>
+        <div class="flags"><span class="chip c-err"><svg class="ic"><use href="#i-alert"/></svg>Allergy: Penicillin</span><span class="chip c-err"><svg class="ic"><use href="#i-alert"/></svg>Allergy: Sulfa</span><span class="chip c-warn">Type 2 diabetes</span><span class="chip c-warn">Hypertension</span></div>
+        <div class="tabbar"><div class="tabs"><span>Diagnoses <i>3</i></span><span class="on">Medications <i>3</i></span><span>Treatments <i>1</i></span><span>Labs <i>6</i></span><span>Vitals <i>5</i></span><span>Notes <i>2</i></span></div><span class="btn p sm"><svg class="ic"><use href="#i-plus"/></svg>Add entry</span></div>
+        <div class="ent"><div class="tx"><b>Metformin 500&nbsp;mg · twice daily</b><span>Dr. Laila Mostafa · Al-Noor General Hospital · 14 Mar 2025 · v1</span>
+          <div class="pend"><span class="chip c-warn"><svg class="ic"><use href="#i-clock"/></svg>Amendment pending patient approval</span>Proposed: 850&nbsp;mg · twice daily · sent 10:51</div></div>
+          <span class="btn g sm dis" title="An amendment is already pending"><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+        <div class="ent"><div class="tx"><b>Amlodipine 5&nbsp;mg · once daily</b><span>Dr. Karim Hassan · Al-Noor General Hospital · 9 Sep 2026 · v1</span></div><span class="btn g sm"><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+        <div class="ent"><div class="tx"><b>Atorvastatin 20&nbsp;mg · at night</b><span>Dr. Karim Hassan · Al-Noor General Hospital · 9 Sep 2026 · v1</span></div><span class="btn g sm"><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+      </div>
+    </div>
+    <p class="note">The entry keeps showing the current value. A second amendment on the same entry is disabled (40&nbsp;% opacity, tooltip) while one is pending.</p>
+  </figure>
+
+  <figure class="sc" id="s4-7">
+    <figcaption><b>4.7</b>Amendment outcome<span class="who">Doctor</span><code>/notifications</code></figcaption>
+    <div class="vp" data-role="doctor" data-nav="notif" data-user="KH" data-hosp="Al-Noor General" data-badge="2">
+      <div class="narrow">
+        <div class="ph"><h1>Notifications</h1></div>
+        <div class="tabs" style="margin-top:0"><span class="on">All</span><span>Unread <i>2</i></span></div>
+        <div class="card pad0" style="margin-top:16px">
+          <div class="nt unread"><span class="ico ok"><svg class="ic"><use href="#i-check"/></svg></span><div class="tx"><b>Amendment approved</b>Mona Adel Ibrahim approved Metformin 850&nbsp;mg · twice daily. Saved as version 2.</div><time>10:58</time></div>
+          <div class="nt unread"><span class="ico err"><svg class="ic"><use href="#i-x"/></svg></span><div class="tx"><b>Update rejected</b>Ahmed Saleh rejected your change to Asthma (mild → moderate). The entry is unchanged.</div><time>1 Dec</time></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-MED-08/09</span> Both outcomes reach the doctor who proposed the change.</p>
+  </figure>
+
+  <figure class="sc" id="s4-8">
+    <figcaption><b>4.8</b>Patient not found<span class="who">Doctor / Nurse</span><code>/patients?nid=…</code></figcaption>
+    <div class="vp" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+      <div class="empty">
+        <div class="ring neu"><svg class="ic"><use href="#i-search"/></svg></div>
+        <h2>Patient not found</h2>
+        <p>No record matches <span class="id strong">29912010104471</span>. Check the number, or create the patient's record.</p>
+        <div class="btns"><span data-go="s4-1" class="btn s">Search again</span><span data-go="s4-9" class="btn p"><svg class="ic"><use href="#i-plus"/></svg>Create patient</span></div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-REC-03</span> Neutral state on the tile gradient; it is not an error.</p>
+  </figure>
+
+  <figure class="sc" id="s4-9">
+    <figcaption><b>4.9</b>New patient record<span class="who">Doctor / Nurse</span><code>/patients/new</code></figcaption>
+    <div class="vp" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+      <div class="form">
+        <span data-go="s4-1" class="back"><svg class="ic"><use href="#i-back"/></svg>Patient lookup</span>
+        <div class="ph"><h1>New patient record</h1></div>
+        <p class="lead">Creates the patient account and an empty record.</p>
+        <div class="card">
+          <div class="sw on"><div>Newborn<small>Link the record to a guardian's record</small></div></div>
+          <div class="g2">
+            <div class="fld"><label>National ID</label><div class="in id">29912010104471</div></div>
+            <div class="fld"><label>Date of birth <i>*</i></label><div class="in">01 / 12 / 2026</div></div>
+          </div>
+          <div class="fld"><label>Full name <i>*</i></label><div class="in">Baby of Mona Adel Ibrahim</div></div>
+          <div class="g2">
+            <div class="fld"><label>Sex <i>*</i></label><div class="in sel">Female</div></div>
+            <div class="fld"><label>Blood type</label><div class="in sel">O+</div></div>
+          </div>
+          <div class="fld" style="margin:0"><label>Guardian national ID <i>*</i></label><div class="in id">29503140102335</div><div class="hint ok"><svg class="ic"><use href="#i-check"/></svg>Mona Adel Ibrahim</div></div>
+        </div>
+        <div class="btns"><span data-go="s4-8" class="btn s">Cancel</span><span class="btn p">Create record</span></div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-REC-06</span> Newborn variant shown; the ID carries over from the failed lookup. Newborn ID and guardian access <span class="req">A-4</span>; how staff-created patients get login details <span class="req">A-5</span>.</p>
+  </figure>
+
+  <figure class="sc" id="s4-10">
+    <figcaption><b>4.10</b>No access<span class="who">Coordinator / other</span><code>/patients</code></figcaption>
+    <div class="vp" data-role="coord" data-nav="" data-user="ON" data-hosp="Al-Noor General">
+      <div class="empty">
+        <div class="ring err"><svg class="ic"><use href="#i-lock"/></svg></div>
+        <h2>No access to medical records</h2>
+        <p>Only doctors and nurses can open patient records. Your role: Resource Coordinator.</p>
+        <div class="btns"><span class="btn s">Go to My Resources</span></div>
+      </div>
+    </div>
+    <p class="note"><span class="req">FR-AUTH-05/06</span> Enforced on the server; this page covers direct-URL attempts. The nav shows no active item because the page isn't in this role's nav.</p>
+  </figure>
+</section>
+
+<div style="height:40px"></div>
+
+<script>
+/* ---------- App shell injection (keeps each screen's markup focused on its content) ---------- */
+const NAV = {
+  patient: [['record','file','My Record'],['amend','pen','Pending Amendments'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']],
+  nurse:   [['lookup','idcard','Patient Lookup'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']],
+  doctor:  [['lookup','idcard','Patient Lookup'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']],
+  coord:   [['myres','box','My Resources'],['needs','heart',"Patients' Needs"],['incoming','inbox','Incoming Requests'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']]
+};
+const USERS = { MA: ['Mona Adel Ibrahim', 'Patient'], KH: ['Dr. Karim Hassan', 'Doctor'], SF: ['Salma Fathy', 'Nurse'], ON: ['Omar Nabil', 'Resource Coordinator'] };
+const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const LOGO = `<span class="logo"><span class="mark">${ic('plus')}</span>Medical Cave</span>`;
+const screens = [...document.querySelectorAll('.vp')];
+const original = new Map(screens.map(v => [v.closest('figure').id, v.innerHTML]));
+screens.forEach(v => {
+  const d = v.dataset, [name, role] = USERS[d.user];
+  // Modal screens: the page underneath is another screen's content, the screen's own markup is the dialog
+  const content = d.under ? original.get(d.under) : v.innerHTML;
+  const overlay = d.under ? v.innerHTML : '';
+  const nav = NAV[d.role].map(([k, i, l]) => `<span class="nl${k === d.nav ? ' on' : ''}">${ic(i)}<span>${l}</span>${k === 'amend' && d.pend ? `<em>${d.pend}</em>` : ''}</span>`).join('');
+  v.innerHTML =
+    `<header class="top">${LOGO}<span class="sp"></span>` +
+    (d.hosp ? `<span class="hosp">${ic('building')}${d.hosp}</span>` : '') +
+    `<span class="bell">${ic('bell')}${d.badge ? `<em>${d.badge}</em>` : ''}</span>` +
+    `<span class="me"><span class="av">${d.user}</span><span><b>${name}</b><small>${role}</small></span>${ic('chevd', 's')}</span></header>` +
+    `<nav class="side">${nav}</nav><main class="content"${overlay ? ' inert' : ''}>${content}</main>` +
+    (overlay ? `<div class="scrim">${overlay}</div>` : '');
+  if (d.role !== 'doctor') v.querySelectorAll('[data-doc]').forEach(e => e.remove()); // Amend renders for doctors only
+});
+document.querySelectorAll('.flow').forEach(f => {
+  const n = f.querySelectorAll('.sc').length;
+  f.querySelector('.fh h2').insertAdjacentHTML('beforeend', `<span class="cnt">${n} screens</span>`);
+});
+
+/* ---------- Prototype links: in-screen buttons and nav items scroll to their screen ---------- */
+const NAVGO = { patient: { record: 's3-1', amend: 's3-5', notif: 's3-2' }, doctor: { lookup: 's4-1', notif: 's4-7' }, nurse: { lookup: 's4-1' } };
+screens.forEach(v => {
+  const map = NAVGO[v.dataset.role] || {};
+  v.querySelectorAll('.side .nl').forEach((el, i) => { const k = NAV[v.dataset.role][i][0]; if (map[k]) el.dataset.go = map[k]; });
+});
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('[data-go]').forEach(el => {
+  if (el.closest('[inert]')) return;
+  el.setAttribute('role', 'link'); el.tabIndex = 0;
+  el.title = el.title || 'Go to ' + document.getElementById(el.dataset.go).querySelector('figcaption b').textContent;
+});
+const goTo = id => {
+  const t = document.getElementById(id);
+  t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+  history.replaceState(null, '', '#' + id);
+  t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1200);
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-go]'); if (el && !el.closest('[inert]')) goTo(el.dataset.go); });
+document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('[data-go]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTo(el.dataset.go); } });
+
+/* ---------- Theme switch: same behaviour and storage key as ui-flows.html ---------- */
+(function(){
+  const root = document.documentElement, KEY = 'ui-flows-theme';
+  const btns = document.querySelectorAll('[data-set-theme]');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const sync = () => {
+    const t = root.getAttribute('data-theme');
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)));
+    themeMeta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+  };
+  const apply = t => {
+    if (t === root.getAttribute('data-theme')) return;
+    const go = () => { root.setAttribute('data-theme', t); sync(); };
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
+  };
+  btns.forEach(b => b.addEventListener('click', () => { try { localStorage.setItem(KEY, b.dataset.setTheme); } catch (e) {} apply(b.dataset.setTheme); }));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch (_) {}
+    if (!saved) apply(e.matches ? 'dark' : 'light');
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

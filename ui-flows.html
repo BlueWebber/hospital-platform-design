@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E9F4FC">
+<title>UI Flows · Medical Cave</title>
+<link rel="preconnect" href="https://rsms.me">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+/* Apply the saved (or OS) theme before first paint */
+(function(){var t=null;try{t=localStorage.getItem('ui-flows-theme')}catch(e){}
+var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark')t=q;
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+/* ===== Design tokens (mirrors design-specs.md · Medical Cave style) ===== */
+:root{
+  /* Medical Cave core palette (fixed in both themes) */
+  --c1:#021024; --c2:#052659; --c3:#5483B3; --c4:#7DA0CA; --c5:#C1E8FF; --go:#8DF0A4; --goInk:#021024;
+  --emg:linear-gradient(135deg,#D4202F,#7A0C18); --emgSh:0 6px 16px rgba(143,23,48,.35);
+  /* page ground */
+  --bg:#E9F4FC; --bg2:#CFE8FA; --glass:rgba(255,255,255,.75); --tile1:#FFFFFF; --tile2:#BFE2FA;
+  /* brand roles */
+  --p700:#3F6FA3; --p600:#052659; --p500:#5483B3; --p100:#C1E8FF; --p50:#EAF4FC; --onP:#FFFFFF;
+  /* neutrals */
+  --ink900:#021024; --ink700:#22405F; --ink500:#42607F; --ink400:#7DA0CA;
+  --line:#DCE6F0; --line2:#C6D5E5; --lineS:#6A8DB5;
+  --surface:#FFFFFF; --subtle:#F4F9FD; --canvas:#E4EEF8; --field:#F1F7FD;
+  /* semantic */
+  --ok:#17733F; --okT:#E2F9E8; --okB:#8DF0A4;
+  --warn:#8A5300; --warnT:#FCF1DC; --warnB:#EBC27A;
+  --err:#C21F2E; --errT:#FDECEE; --errB:#F4B7BE;
+  --info:#0B6696; --infoT:#E2F3FC; --infoB:#A6D6F0;
+  --blood:#B4162E; --bloodT:#FCE8EB; --icu:#0B7480; --icuT:#DFF3F4; --nicu:#7A3FA8; --nicuT:#F2E9F8;
+  --r-sm:6px; --r:10px; --r-lg:14px; --r-xl:18px; --r-fr:22px;
+  --sh1:0 1px 2px rgba(2,16,36,.06),0 1px 3px rgba(2,16,36,.08);
+  --sh2:0 10px 30px rgba(2,16,36,.10);
+  --sh3:0 30px 80px rgba(2,16,36,.18);
+  --font:Inter,Cairo,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-ar:Cairo,Inter,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+  /* theme-dependent roles */
+  --frameB:#C6D5E5; --noteBg:#F4F9FD;
+  --okInk:#0F4F2A; --warnInk:#5E3A00; --errInk:#7E1420; --infoInk:#0B4466;
+  --errFill:#C21F2E; --onFill:#FFFFFF; --bloodB:#F2BFC7;
+  --toastBg:#021024; --toastB:transparent; --toastFg:#FFFFFF; --toastIcon:#8DF0A4;
+  --focus:rgba(84,131,179,.25); --errRing:rgba(194,31,46,.14);
+  --scrimBg:rgba(2,16,36,.45); --skel:rgba(255,255,255,.4);
+  --wire-main:#3F6FA3; --wire-alt:#7D93AD; --wire-err:#C21F2E;
+  --frameSh:0 2px 6px rgba(2,16,36,.05),0 20px 50px rgba(2,16,36,.10);
+  --glassHi:inset 0 1px 0 rgba(255,255,255,.7); --glassStrong:rgba(255,255,255,.82); --mark:rgba(5,38,89,.05);
+  color-scheme:light;
+}
+/* ===== Dark theme (Medical Cave dark) ===== */
+html[data-theme="dark"]{
+  --bg:#021024; --bg2:#052659; --glass:rgba(193,232,255,.09); --tile1:#0B2A5C; --tile2:#052659;
+  --p700:#8DB4DE; --p600:#C1E8FF; --p500:#7DA0CA; --p100:#1C3A64; --p50:#12284A; --onP:#021024;
+  --ink900:#E8F5FF; --ink700:#C9DCEE; --ink500:#A9C4DE; --ink400:#6F8DB0;
+  --line:#213656; --line2:#2C4468; --lineS:#5E7FA6;
+  --surface:#10213C; --subtle:#132746; --canvas:#0A1A33; --field:#061529;
+  --ok:#8DF0A4; --okT:#0D2E22; --okB:#1F5A3A;
+  --warn:#F2BC5C; --warnT:#33260E; --warnB:#6E521C;
+  --err:#FF8E9A; --errT:#3A1420; --errB:#7A2836;
+  --info:#7CC8F2; --infoT:#0B2A44; --infoB:#1E557A;
+  --blood:#FF8DA0; --bloodT:#3A1322; --icu:#5FD3DC; --icuT:#0B3036; --nicu:#CFA2F2; --nicuT:#2B1A3C;
+  --sh1:0 1px 2px rgba(0,0,0,.4); --sh2:0 10px 30px rgba(0,0,0,.4); --sh3:0 30px 80px rgba(0,0,0,.55);
+  --frameB:#2C4468; --noteBg:#0E1D36;
+  --okInk:#CBF5D7; --warnInk:#F8DFB2; --errInk:#FFD2D8; --infoInk:#CDEBFB;
+  --errFill:#C21F2E; --onFill:#FFFFFF; --bloodB:#6A2639;
+  --toastBg:#1C3358; --toastB:#2C4468; --toastFg:#FFFFFF; --toastIcon:#8DF0A4;
+  --focus:rgba(193,232,255,.22); --errRing:rgba(255,142,154,.18);
+  --scrimBg:rgba(0,0,0,.6); --skel:rgba(193,232,255,.12);
+  --wire-main:#7DA0CA; --wire-alt:#5E7A9C; --wire-err:#FF8E9A;
+  --frameSh:0 2px 6px rgba(0,0,0,.3),0 20px 50px rgba(0,0,0,.35);
+  --glassHi:inset 0 1px 0 rgba(193,232,255,.08); --glassStrong:rgba(16,33,60,.80); --mark:rgba(193,232,255,.05);
+  color-scheme:dark;
+}
+/* Theme change = one coherent crossfade of the whole page (colour change -> plain ease, 200ms) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:200ms;animation-timing-function:ease}
+/* The switch itself is excluded so its thumb slides live instead of being crossfaded */
+.theme-switch{view-transition-name:theme-switch}
+::view-transition-old(theme-switch){display:none}
+::view-transition-new(theme-switch){animation:none}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+::selection{background:var(--p100);color:var(--ink900)}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;font:14px/1.6 var(--font);font-variant-numeric:tabular-nums;font-synthesis:none;color:var(--ink700);
+  background:linear-gradient(180deg,var(--bg2),var(--bg) 40%) fixed var(--bg)}
+[dir=rtl] body{font-family:var(--font-ar)}
+.glass{background:var(--glass);border:1px solid var(--line);box-shadow:var(--glassHi)}
+/* Blur costs a compositor layer each: used only where content actually scrolls or sits behind (switch, dialogs, toasts) */
+.blur{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+
+/* ===== Theme switch (global, fixed top-right) ===== */
+.theme-switch{position:fixed;top:14px;right:16px;z-index:100;display:grid;grid-template-columns:1fr 1fr;padding:4px;isolation:isolate;
+  background:var(--glassStrong);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh2),var(--glassHi);font:700 12px/1 var(--font)}
+/* Thumb: moves with transform only (compositor), on-screen movement -> ease-in-out */
+.theme-switch::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;
+  background:var(--p600);transition:transform 240ms var(--ease-in-out)}
+html[data-theme="dark"] .theme-switch::before{transform:translateX(100%)}
+.theme-switch button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 14px;border-radius:999px;
+  color:var(--ink500);transition:color 160ms ease,transform 160ms var(--ease-out);-webkit-tap-highlight-color:transparent;user-select:none}
+.theme-switch button .ic{width:15px;height:15px}
+.theme-switch button[aria-pressed="true"]{color:var(--onP)}
+.theme-switch button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.theme-switch button:hover:not([aria-pressed="true"]){color:var(--ink900)}}
+.theme-switch button:focus-visible{outline:2px solid var(--p500);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.theme-switch::before{transition:none}}
+
+/* ===== Board chrome ===== */
+.doc-head{position:relative;isolation:isolate;overflow:hidden;margin:16px 40px 0;padding:30px 200px 28px 36px;border-radius:30px;box-shadow:var(--sh2),var(--glassHi)}
+/* Brand watermark, as in the Medical Cave hero */
+.doc-head::after{content:"MEDICAL CAVE";position:absolute;z-index:-1;right:-6px;bottom:-40px;font-weight:800;font-size:160px;line-height:1;letter-spacing:-.03em;color:var(--mark);white-space:nowrap;pointer-events:none;user-select:none}
+.doc-head .kicker{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);
+  font-size:12px;font-weight:700;color:var(--ink900);margin-bottom:14px}
+.doc-head .kicker i{width:7px;height:7px;border-radius:50%;background:#32C36C}
+.doc-head h1{margin:0;font-size:40px;line-height:1.1;color:var(--ink900);font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.doc-head h1 em{font-style:normal;color:var(--p700)}
+.doc-head .meta{color:var(--ink500);font-size:14px;margin-top:10px;max-width:880px}
+.doc-head .meta b{color:var(--ink900)}
+.legend{display:flex;flex-wrap:wrap;gap:32px;margin-top:22px}
+.legend h4{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--ink900)}
+.legend .lg{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.legend .lg .row{gap:10px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toc a{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-decoration:none;color:var(--ink900);background:var(--glass);border:1px solid var(--line);
+  border-radius:999px;padding:4px 14px 4px 4px}
+.toc a b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--p600);color:var(--onP);font-size:11.5px;font-weight:800}
+.toc a{transition:border-color 150ms ease,background-color 150ms ease,transform 160ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.toc a:hover{border-color:var(--p500);background:var(--p50)}}
+.toc a:active{transform:scale(.97)}
+.toc a:focus-visible{outline:2px solid var(--p500);outline-offset:2px}
+.flow{scroll-margin-top:16px}
+
+.flow{margin:48px 0 0}
+.fh{display:flex;gap:14px;align-items:flex-start;padding:0 40px}
+.fnum{flex:none;width:38px;height:38px;border-radius:50%;background:var(--p600);color:var(--onP);font-weight:800;font-size:16px;display:grid;place-items:center}
+.fh h2{margin:0;font-size:24px;line-height:1.2;color:var(--ink900);font-weight:800;letter-spacing:-.01em;text-transform:uppercase;padding-top:6px}
+.fh p{margin:4px 0 0;font-size:13.5px;color:var(--ink500);max-width:980px}
+.fh .cnt{display:inline-flex;align-items:center;vertical-align:4px;margin-left:10px;height:22px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink500);background:var(--glass);border:1px solid var(--line);box-shadow:var(--glassHi)}
+.req{font-family:var(--mono);font-size:11px;color:var(--p700);background:var(--p50);border:1px solid var(--p100);border-radius:var(--r-sm);padding:0 5px;white-space:nowrap}
+.scroller{overflow-x:auto;padding-bottom:8px}
+.canvas{position:relative;display:grid;grid-template-columns:repeat(var(--cols),400px);gap:64px 120px;
+  padding:24px 40px 36px;width:max-content;align-items:start}
+.wires{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.wl{position:absolute;z-index:3;transform:translate(-50%,-50%);font-size:10.5px;font-weight:700;line-height:18px;
+  padding:0 8px;border-radius:999px;background:var(--glassStrong);border:1px solid var(--line2);color:var(--p700);white-space:nowrap;box-shadow:var(--sh1),var(--glassHi)}
+.wl.alt{color:var(--ink500)}
+.wl.err{border-color:var(--errB);color:var(--err)}
+
+/* ===== Frame ===== */
+.fr{position:relative;z-index:1;margin:0;width:400px;background:var(--surface);border:1px solid var(--frameB);border-radius:var(--r-fr);
+  box-shadow:var(--frameSh);overflow:hidden}
+.fr figcaption{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--subtle);border-bottom:1px solid var(--frameB);
+  font-size:12px;font-weight:700;color:var(--ink900);min-height:38px;white-space:nowrap}
+.fr figcaption b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--onP);background:var(--p600);border-radius:999px;padding:1px 7px}
+.fr figcaption .who{font-size:10.5px;font-weight:700;color:var(--ink500);border:1px solid var(--line2);border-radius:999px;padding:0 8px;background:var(--surface)}
+.fr figcaption code{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink500);font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fr .note{margin:0;padding:9px 14px;border-top:1px dashed var(--line2);background:var(--noteBg);font-size:11.5px;color:var(--ink500);line-height:1.5}
+.fr .note .req{font-size:10px}
+
+.term{position:relative;z-index:1;width:300px;min-height:42px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;
+  border:1px solid var(--line2);background:var(--glass);border-radius:999px;font-size:12px;color:var(--ink900);font-weight:700;box-shadow:var(--sh1),var(--glassHi)}
+.term small{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--onP);background:var(--p600);font-weight:500;border-radius:999px;padding:2px 8px}
+.term.alt{border-style:dashed;border-color:var(--lineS)}
+.term.alt small{color:var(--ink500);background:var(--canvas)}
+.term.solo,.stack{margin-top:36px}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* ===== Screen primitives ===== */
+.screen{font-size:12px;line-height:1.45;color:var(--ink700);background:var(--surface)}
+.bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;border-bottom:1px solid var(--line);background:var(--subtle)}
+.logo{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--ink900);font-size:12.5px;white-space:nowrap}
+.mark{width:22px;height:22px;border-radius:50%;background:var(--p600);color:var(--onP);display:grid;place-items:center}
+.mark .ic{width:12px;height:12px;stroke-width:3}
+.sp{flex:1}
+.hosp{display:flex;gap:4px;align-items:center;font-size:10.5px;font-weight:600;color:var(--ink500);background:var(--surface);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.hosp .ic{width:12px;height:12px}
+.bell{position:relative;display:grid;color:var(--ink500)}
+.bell em{position:absolute;top:-6px;right:-7px;background:var(--errFill);color:var(--onFill);font:700 9px/14px var(--font);min-width:14px;border-radius:7px;text-align:center;font-style:normal;padding:0 3px;border:1.5px solid var(--subtle)}
+.av{flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--c5),var(--c4));color:var(--c2);font-size:10px;font-weight:800;display:grid;place-items:center}
+.av.lg{width:36px;height:36px;font-size:12px}
+.toplink{font-size:11.5px;font-weight:600;color:var(--ink500)}
+.shell{display:flex;min-height:330px}
+.rail{width:46px;flex:none;border-right:1px solid var(--line);background:var(--subtle);display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0}
+.ri{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink500)}
+.ri.on{background:var(--p600);color:var(--onP)}
+.main{flex:1;min-width:0;padding:14px}
+.pubmain{padding:16px 18px 18px}
+.bar.emg{background:var(--emg);border-color:transparent;color:#fff}
+.bar.emg .logo{color:#fff}.bar.emg .mark{background:#fff;color:#A3121F}
+.bar.emg .tag{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:2px 9px;display:flex;gap:4px;align-items:center}
+
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:12px;height:12px}.ic.l{width:26px;height:26px}
+h3.t{margin:0;font-size:15.5px;line-height:20px;font-weight:800;color:var(--ink900);letter-spacing:-.01em}
+h4.t{margin:0;font-size:13.5px;line-height:18px;font-weight:700;color:var(--ink900)}
+.st{font-size:11.5px;color:var(--ink500);margin:3px 0 12px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.mt{margin-top:10px}.mb{margin-bottom:10px}
+.muted{color:var(--ink500)}.small{font-size:10.5px}
+.strong{color:var(--ink900);font-weight:700}
+.lnk{color:var(--p700);font-weight:700}
+.foot{margin:10px 0 0;font-size:11px;color:var(--ink500);text-align:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.mono{font-family:var(--font);font-size:11.5px;letter-spacing:.02em;font-feature-settings:"tnum","zero","cv05","cv08"}
+.divider{display:flex;align-items:center;gap:8px;color:var(--ink500);font-size:10.5px;margin:12px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Forms (Medical Cave: filled fields, soft 10px corners, 600 muted labels) */
+.fld{margin-bottom:9px}
+.fld>label{display:block;font-size:10.5px;font-weight:600;color:var(--ink500);margin-bottom:4px}
+.fld>label i{font-style:normal;color:var(--err)}
+.in{height:32px;border:1px solid var(--lineS);border-radius:var(--r);padding:0 10px;display:flex;align-items:center;gap:6px;color:var(--ink900);background:var(--field);font-size:12px;white-space:nowrap;overflow:hidden}
+.in.ph{color:var(--ink500)}
+.in.mono{font-family:var(--font);font-size:12px;letter-spacing:.02em;font-feature-settings:"tnum","zero","cv05","cv08"}
+.in.sel::after{content:"";margin-left:auto;flex:none;width:6px;height:6px;border-right:1.5px solid var(--ink500);border-bottom:1.5px solid var(--ink500);transform:translateY(-2px) rotate(45deg)}
+.in.ta{height:auto;min-height:50px;align-items:flex-start;padding:7px 10px;white-space:normal}
+.in.focus{border-color:var(--p500);box-shadow:0 0 0 3px var(--focus)}
+.in.dis{background:var(--canvas);color:var(--ink500);border-color:var(--line2)}
+.fld.err .in{border-color:var(--err);box-shadow:0 0 0 3px var(--errRing)}
+.msg{font-size:10.5px;margin-top:3px;color:var(--err);display:flex;gap:4px;align-items:center}
+.hint{font-size:10.5px;margin-top:3px;color:var(--ink500)}
+.hint.ok{color:var(--ok);display:flex;gap:4px;align-items:center}
+.cb{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--ink900);margin:6px 0}
+.cb::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;border:1.5px solid var(--lineS);border-radius:5px;background:var(--field)}
+.cb.on::before{background:var(--p600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/10px no-repeat;border-color:var(--p600)}
+html[data-theme="dark"] .cb.on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23021024' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.rd{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink900);margin:5px 0}
+.rd::before{content:"";flex:none;width:15px;height:15px;border:1.5px solid var(--lineS);border-radius:50%;background:var(--field)}
+.rd.on::before{border-color:var(--p600);background:radial-gradient(circle,var(--p600) 0 3.5px,var(--surface) 4px)}
+.rd.on.danger::before{border-color:var(--errFill);background:radial-gradient(circle,var(--errFill) 0 3.5px,var(--surface) 4px)}
+.sw{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink900);margin:4px 0 8px}
+.sw::before{content:"";flex:none;width:30px;height:17px;border-radius:999px;background:var(--line2)}
+.sw.on::before{background:var(--p600) radial-gradient(circle at 21.5px 8.5px,var(--onP) 5.5px,transparent 6px)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--lineS);border-radius:999px;height:32px;overflow:hidden;background:var(--field)}
+.qty span{width:30px;text-align:center;color:var(--ink500);font-size:14px}
+.qty b{width:44px;text-align:center;border-left:1px solid var(--line2);border-right:1px solid var(--line2);line-height:30px;color:var(--ink900);font-variant-numeric:tabular-nums}
+.drop{border:1.5px dashed var(--lineS);border-radius:var(--r);padding:6px 10px;display:flex;gap:6px;align-items:center;font-size:11px;color:var(--ink700);background:var(--field);height:32px}
+.drop .ok{margin-left:auto;color:var(--ok)}
+
+/* Buttons (Medical Cave: pill, 700) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 14px;border-radius:999px;font-weight:700;font-size:12px;border:1px solid transparent;white-space:nowrap}
+.btn .ic{width:14px;height:14px}
+.btn.p{background:var(--p600);color:var(--onP)}
+.btn.s{background:transparent;border-color:var(--line2);color:var(--ink900)}
+.btn.g{color:var(--p700);padding:0 6px}
+.btn.d{background:var(--emg);color:#fff;box-shadow:var(--emgSh)}
+.btn.do{background:transparent;border-color:var(--errB);color:var(--err)}
+.btn.w{display:flex;width:100%}
+.btn.sm{height:24px;padding:0 10px;font-size:11px}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+/* Signature arrow: green circle on navigational CTAs (public pages) */
+.arr{width:20px;height:20px;border-radius:50%;background:var(--go);color:var(--goInk);display:grid;place-items:center;flex:none}
+.arr .ic{width:11px;height:11px;stroke-width:2.6}
+.btn.has-arr{padding-right:5px}
+.btn.sm.has-arr{padding-right:3px}.btn.sm .arr{width:18px;height:18px}
+
+/* Chips & badges */
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid;white-space:nowrap}
+.chip .ic{width:11px;height:11px;stroke-width:2.5}
+.c-info{color:var(--info);background:var(--infoT);border-color:var(--infoB)}
+.c-ok{color:var(--ok);background:var(--okT);border-color:var(--okB)}
+.c-warn{color:var(--warn);background:var(--warnT);border-color:var(--warnB)}
+.c-err{color:var(--err);background:var(--errT);border-color:var(--errB)}
+.c-teal{color:var(--p700);background:var(--p50);border-color:var(--p100)}
+.c-neu{color:var(--ink700);background:var(--canvas);border-color:var(--line2)}
+.c-go{color:var(--goInk);background:var(--go);border-color:var(--go)}
+.rb{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 6px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.rb .ic{width:12px;height:12px}
+.rb.blood{color:var(--blood);background:var(--bloodT)}
+.rb.icu{color:var(--icu);background:var(--icuT)}
+.rb.nicu{color:var(--nicu);background:var(--nicuT)}
+
+/* Banners, toasts */
+.ban{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:var(--r-lg);border:1px solid;font-size:11px;line-height:1.45;margin-bottom:10px}
+.ban .ic{width:14px;height:14px;margin-top:1px}
+.ban b{display:block;font-size:11.5px}
+.b-info{color:var(--infoInk);background:var(--infoT);border-color:var(--infoB)}.b-info .ic{color:var(--info)}
+.b-warn{color:var(--warnInk);background:var(--warnT);border-color:var(--warnB)}.b-warn .ic{color:var(--warn)}
+.b-err{color:var(--errInk);background:var(--errT);border-color:var(--errB);background-image:radial-gradient(circle at 0 0,rgba(212,32,47,.10),transparent 60%)}.b-err .ic{color:var(--err)}
+.b-ok{color:var(--okInk);background:var(--okT);border-color:var(--okB)}.b-ok .ic{color:var(--ok)}
+.b-neu{color:var(--ink700);background:var(--subtle);border-color:var(--line)}.b-neu .ic{color:var(--ink500)}
+.toast{display:flex;gap:8px;align-items:center;background:var(--toastBg);color:var(--toastFg);border:1px solid var(--toastB);border-radius:var(--r-lg);padding:9px 12px;font-size:11.5px;font-weight:600;box-shadow:var(--sh2);margin-bottom:12px}
+.toast .ic{color:var(--toastIcon);width:15px;height:15px}
+
+/* Containers */
+.card{border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px;background:var(--surface);margin-bottom:8px}
+.card.sel{border-color:var(--p500);box-shadow:0 0 0 1px var(--p500)}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin:8px 0 10px}
+.tabs span{padding:6px 0;font-size:11.5px;color:var(--ink500);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs .on{color:var(--ink900);border-color:var(--p600);font-weight:700}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin-bottom:12px}
+.seg span{flex:1;text-align:center;padding:4px 0;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--ink500);display:flex;gap:5px;justify-content:center;align-items:center}
+.seg span .ic{width:12px;height:12px}
+.seg .on{background:var(--p600);color:var(--onP);font-weight:700}
+table.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{text-align:left;font-size:10.5px;color:var(--ink500);font-weight:600;padding:6px;border-bottom:1px solid var(--line);background:var(--subtle)}
+.tbl th:first-child{border-radius:var(--r) 0 0 var(--r)}.tbl th:last-child{border-radius:0 var(--r) var(--r) 0}
+.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);color:var(--ink900);vertical-align:middle}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.dim td{color:var(--ink500)}
+.tbl tr.hl td{background:var(--p50)}
+.tbl tr.hover td{background:var(--subtle)}
+.acts{display:flex;gap:6px;color:var(--ink500);justify-content:flex-end}
+.acts .ic{width:13px;height:13px}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:5px 10px;font-size:11.5px;margin:0}
+.kv dt{color:var(--ink500)}.kv dd{margin:0;color:var(--ink900);font-weight:600}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line2);border-radius:var(--r-lg);padding:10px 11px;margin-bottom:8px}
+.opt.on{border-color:var(--p500);background:var(--p50);box-shadow:0 0 0 1px var(--p500)}
+.opt .oi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c5),var(--c4));color:var(--c2);flex:none}
+.opt.on .oi{background:var(--p600);color:var(--onP)}
+.opt b{display:block;color:var(--ink900);font-size:12.5px;font-weight:700}
+.opt small{font-size:11px;color:var(--ink500)}
+.opt .rd{margin:4px 0 0 auto}
+.empty{text-align:center;padding:26px 12px 18px}
+.empty .ring{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px}
+.empty h3{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ink900)}
+.empty p{margin:0 auto;font-size:11.5px;color:var(--ink500);max-width:260px}
+.ring.ok{background:var(--okT);color:var(--ok)}.ring.warn{background:var(--warnT);color:var(--warn)}
+.ring.err{background:var(--errT);color:var(--err)}.ring.neu{background:var(--canvas);color:var(--ink500)}
+.pstrip{display:flex;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--subtle)}
+.pstrip .nm{font-weight:800;color:var(--ink900);font-size:12.5px}
+.pstrip .sub{font-size:10.5px;color:var(--ink500)}
+.pstrip .rb{margin-left:auto}
+.ent{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
+.ent:last-child{border-bottom:0}
+.ent .tx{flex:1;min-width:0}
+.ent .tx b{display:block;color:var(--ink900);font-weight:700;font-size:12px}
+.ent .tx span{font-size:10.5px;color:var(--ink500)}
+.ent.new{border-left:3px solid var(--p500);padding-left:8px;background:var(--p50);border-radius:0 var(--r) var(--r) 0}
+.ni{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);position:relative}
+.ni .ico{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ni .ico .ic{width:13px;height:13px}
+.ni .tx{flex:1;font-size:11px;color:var(--ink700)}
+.ni .tx b{display:block;color:var(--ink900);font-size:11.5px;font-weight:700}
+.ni time{font-size:10px;color:var(--ink500);white-space:nowrap}
+.ni.unread::after{content:"";position:absolute;right:0;top:26px;width:7px;height:7px;border-radius:50%;background:var(--p500)}
+.ico.info{background:var(--infoT);color:var(--info)}.ico.ok{background:var(--okT);color:var(--ok)}
+.ico.warn{background:var(--warnT);color:var(--warn)}.ico.err{background:var(--errT);color:var(--err)}
+.ico.teal{background:var(--p50);color:var(--p700)}
+.vsteps{list-style:none;margin:14px 0 0;padding:0}
+.vsteps li{position:relative;padding:0 0 12px 24px;font-size:11.5px;color:var(--ink500)}
+.vsteps li b{display:block;color:var(--ink900);font-size:12px;font-weight:700}
+.vsteps li::before{content:"";position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line2);background:var(--surface);z-index:1}
+.vsteps li::after{content:"";position:absolute;left:8px;top:14px;bottom:0;width:2px;background:var(--line)}
+.vsteps li:last-child::after{display:none}
+.vsteps li.done::before{background:var(--p500);border-color:var(--p500)}
+.vsteps li.done::after{background:var(--p500)}
+.vsteps li.cur::before{border-color:var(--warn);box-shadow:0 0 0 3px var(--warnT)}
+.vsteps li.tbd{color:var(--ink500)}
+.vsteps li.tbd::before{border-style:dashed}
+.steps{display:flex;margin:10px 0 4px}
+.steps .s{flex:1;position:relative;font-size:9.5px;color:var(--ink500);padding-top:15px;text-align:center;line-height:1.2}
+.steps .s::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--line2);z-index:1}
+.steps .s::after{content:"";position:absolute;top:7px;left:-50%;width:100%;height:2px;background:var(--line2)}
+.steps .s:first-child::after{display:none}
+.steps .s.done::before{background:var(--p500);border-color:var(--p500)}
+.steps .s.done::after,.steps .s.cur::after{background:var(--p500)}
+.steps .s.cur{color:var(--ink900);font-weight:700}
+.steps .s.cur::before{border-color:var(--p500);box-shadow:0 0 0 3px var(--focus)}
+.steps .s.ok::before{background:var(--ok);border-color:var(--ok)}
+.dif{border-radius:var(--r);padding:7px 10px;margin-bottom:6px;font-size:12px;border:1px solid}
+.dif small{display:block;font-size:10.5px;font-weight:600;margin-bottom:2px;opacity:.85}
+.dif.old{background:var(--errT);border-color:var(--errB);color:var(--errInk)}
+.dif.old span{text-decoration:line-through}
+.dif.new{background:var(--okT);border-color:var(--okB);color:var(--okInk);font-weight:700}
+.scrim{background:var(--scrimBg);margin:-14px;padding:14px 12px 18px;min-height:344px}
+.scrim .skel{height:9px;border-radius:999px;background:var(--skel);margin:0 0 8px}
+.dlg{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh3);padding:14px 14px 12px;margin-top:14px}
+.dlg h4.t{margin-bottom:10px}
+.imgph{border:1px solid var(--line);border-radius:var(--r-lg);height:70px;display:grid;place-items:center;color:var(--ink500);font-size:10.5px;font-weight:600;
+  background:radial-gradient(circle at 50% 40%,var(--tile1),var(--tile2))}
+.rc{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:7px;background:var(--surface)}
+.rc .tx{flex:1;min-width:0}
+.rc .tx b{display:block;font-size:12px;color:var(--ink900);font-weight:700}
+.rc .tx span{font-size:10.5px;color:var(--ink500)}
+.rc .q{text-align:right;line-height:1.1}
+.rc .q b{display:block;font-size:19px;font-weight:800;color:var(--ink900);font-variant-numeric:tabular-nums}
+.rc .q span{font-size:10px;color:var(--ink500)}
+.tile{border:1px solid var(--line);border-radius:var(--r-lg);padding:8px 10px;margin-bottom:8px}
+.tile small{display:block;font-size:10.5px;color:var(--ink500);font-weight:600;margin-bottom:4px}
+.tile.bt{background:var(--bloodT);border-color:var(--bloodB);text-align:center}
+.tile.bt b{font-size:30px;line-height:34px;font-weight:800;color:var(--blood)}
+.tile ul{margin:0;padding-left:15px;color:var(--ink900);font-size:11.5px}
+.stock{height:8px;border-radius:999px;background:var(--canvas);display:flex;overflow:hidden;margin:5px 0 3px}
+.stock i{display:block}
+.tl{list-style:none;margin:8px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:40px 1fr;gap:8px;font-size:11px;padding:4px 0;color:var(--ink700)}
+.tl li time{color:var(--ink500);font-family:var(--mono);font-size:10px;padding-top:1px}
+.tl li.tbd{display:block;color:var(--ink500);border:1px dashed var(--line2);border-radius:var(--r);padding:5px 8px;margin-top:4px}
+.back{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--p700);font-weight:700;margin-bottom:8px}
+.back .ic{width:12px;height:12px}
+
+/* ===== Glass layer inside screens ===== */
+/* Public pages: the Medical Cave hero ground (light-blue glow from the top) with glass cards on it */
+.screen[data-shell="public"] .pubmain{background:radial-gradient(130% 70% at 50% 0,var(--tile2),transparent 72%),var(--surface)}
+.screen[data-shell="public"] :is(.opt,.card,.rc){background:var(--glass);border-color:var(--line);box-shadow:var(--glassHi)}
+.screen[data-shell="public"] .opt.on{background:color-mix(in srgb,var(--p50) 70%,transparent);border-color:var(--p500)}
+/* Emergency pages: the red corner glow of the home page's emergency box */
+.screen[data-shell="emg"] .pubmain{background:radial-gradient(120% 60% at 0 0,rgba(212,32,47,.10),transparent 62%),var(--surface)}
+/* Floating layers are frosted: they sit over real content */
+.dlg{background:var(--glassStrong);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:var(--sh3),var(--glassHi)}
+.toast{background:color-mix(in srgb,var(--toastBg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* Patient strip and neutral empty-state ring use the home page's tile gradient */
+.pstrip{background:linear-gradient(120deg,var(--tile1),var(--tile2));border-color:var(--line)}
+.ring.neu{background:radial-gradient(circle at 50% 40%,var(--tile1),var(--tile2));color:var(--ink700)}
+</style>
+</head>
+<body>
+
+<!-- ===== Icon sprite (Lucide-style 24px stroke icons) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 10h3M15 14h3M6 16c.6-1.2 1.7-1.8 3-1.8s2.4.6 3 1.8"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M10 8h4M12 6v4"/><path d="M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-usercheck" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></symbol>
+  <symbol id="i-baby" viewBox="0 0 24 24"><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-arrowur" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 19v-7a5 5 0 0 1 10 0v7"/><path d="M4 19h16v2.5H4z"/><path d="M12 2.5v2.2M4.6 5.6l1.6 1.5M19.4 5.6l-1.6 1.5M12 9v4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+</svg>
+
+<!-- ===== Global theme switch ===== -->
+<div class="theme-switch" role="group" aria-label="Colour theme">
+  <button type="button" data-set-theme="light" aria-pressed="false"><svg class="ic"><use href="#i-sun"/></svg>Light</button>
+  <button type="button" data-set-theme="dark" aria-pressed="false"><svg class="ic"><use href="#i-moon"/></svg>Dark</button>
+</div>
+
+<!-- ===== Document header ===== -->
+<header class="doc-head glass">
+  <span class="kicker"><i></i>Design reference · static snapshot</span>
+  <h1>Medical Cave · <em>UI flows</em></h1>
+  <div class="meta">Static design reference · based on SRS v0.1 (27 Nov 2026) · tokens and component specs in <b>design-specs.md</b>. Frames are compressed 400&nbsp;px schematics of the desktop layout (collapsed icon rail); use the spec file for real dimensions.</div>
+  <div class="legend">
+    <div class="lg"><h4>Connectors</h4>
+      <div class="row"><svg width="54" height="10"><path d="M0 5H46" style="stroke:var(--wire-main)" stroke-width="2"/><path d="M44 1l8 4-8 4z" style="fill:var(--wire-main)"/></svg>Primary path</div>
+      <div class="row"><svg width="54" height="10"><path d="M0 5H46" style="stroke:var(--wire-alt)" stroke-width="2" stroke-dasharray="5 4"/><path d="M44 1l8 4-8 4z" style="fill:var(--wire-alt)"/></svg>Alternate branch</div>
+      <div class="row"><svg width="54" height="10"><path d="M0 5H46" style="stroke:var(--wire-err)" stroke-width="2" stroke-dasharray="5 4"/><path d="M44 1l8 4-8 4z" style="fill:var(--wire-err)"/></svg>Error / denied</div>
+    </div>
+    <div class="lg"><h4>Status chips</h4>
+      <div class="row"><span class="chip c-info">Sent</span><span class="chip c-teal">Approved by requesting hospital</span></div>
+      <div class="row"><span class="chip c-warn"><svg class="ic"><use href="#i-clock"/></svg>Pending</span><span class="chip c-ok"><svg class="ic"><use href="#i-check"/></svg>Approved / Active</span><span class="chip c-err"><svg class="ic"><use href="#i-x"/></svg>Rejected</span><span class="chip c-neu"><svg class="ic"><use href="#i-lock"/></svg>Read-only</span></div>
+    </div>
+    <div class="lg"><h4>Resource types</h4>
+      <div class="row"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>Blood</span><span class="rb icu"><svg class="ic"><use href="#i-bed"/></svg>ICU bed</span><span class="rb nicu"><svg class="ic"><use href="#i-baby"/></svg>Incubator</span></div>
+    </div>
+    <div class="lg"><h4>Frame anatomy</h4>
+      <div style="font-size:12px;max-width:340px">Caption: <b>step no.</b> · screen name · <span class="chip c-neu" style="height:18px">actor</span> · route. Footer: requirement IDs and behaviour notes. Open issues are tagged <span class="req">A-n</span>.</div>
+    </div>
+  </div>
+  <nav class="toc">
+    <a href="#flow-1"><b>1</b>Registration &amp; approval</a>
+    <a href="#flow-2"><b>2</b>Sign in &amp; routing</a>
+    <a href="#flow-3"><b>3</b>Patient: record &amp; amendments</a>
+    <a href="#flow-4"><b>4</b>Staff: lookup, add, amend</a>
+    <a href="#flow-5"><b>5</b>Emergency access</a>
+    <a href="#flow-6"><b>6</b>Search &amp; request</a>
+    <a href="#flow-7"><b>7</b>Two-stage request approval</a>
+    <a href="#flow-8"><b>8</b>Resource management</a>
+  </nav>
+</header>
+
+<!-- ================================================================== -->
+<!-- FLOW 1 · Registration                                               -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-1">
+  <header class="fh"><span class="fnum">1</span><div>
+    <h2>Registration &amp; account approval</h2>
+    <p>Visitor, Hospital Account, Admin · <span class="req">FR-REG-01…12</span> Patients are active immediately; employees need hospital approval; doctors and hospitals also need the Admin.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c1" style="--cols:6">
+
+    <figure class="fr" id="f1-1" style="grid-area:1/1">
+      <figcaption><b>1.1</b>Register · account type<span class="who">Visitor</span><code>/register</code></figcaption>
+      <div class="screen" data-shell="public">
+        <h3 class="t">Create an account</h3>
+        <p class="st">Pick the type of account. The matching form opens on this page.</p>
+        <div class="opt on"><span class="oi"><svg class="ic"><use href="#i-user"/></svg></span><div><b>Patient</b><small>See your lifelong health record and request resources.</small></div><span class="rd on"></span></div>
+        <div class="opt"><span class="oi"><svg class="ic"><use href="#i-idcard"/></svg></span><div><b>Employee</b><small>Doctor, nurse or resource coordinator at a registered hospital.</small></div><span class="rd"></span></div>
+        <div class="opt"><span class="oi"><svg class="ic"><use href="#i-building"/></svg></span><div><b>Hospital</b><small>Register a hospital. Reviewed by the platform admin.</small></div><span class="rd"></span></div>
+        <span class="btn p w mt">Continue</span>
+        <p class="foot">Already have an account? <span class="lnk">Sign in</span></p>
+      </div>
+      <p class="note"><span class="req">FR-REG-01</span> One page; the selected card gets the primary border and tint, then the form below swaps.</p>
+    </figure>
+
+    <figure class="fr" id="f1-2" style="grid-area:1/2">
+      <figcaption><b>1.2</b>Patient form<span class="who">Visitor</span><code>/register?type=patient</code></figcaption>
+      <div class="screen" data-shell="public">
+        <div class="seg"><span class="on">Patient</span><span>Employee</span><span>Hospital</span></div>
+        <div class="fld"><label>Full name <i>*</i></label><div class="in">Mona Adel Ibrahim</div></div>
+        <div class="g2">
+          <div class="fld"><label>National ID <i>*</i></label><div class="in mono">29503140102335</div></div>
+          <div class="fld"><label>Date of birth <i>*</i></label><div class="in">14 / 03 / 1995</div></div>
+        </div>
+        <div class="fld err"><label>Email <i>*</i></label><div class="in">mona.adel@mail.com</div><div class="msg"><svg class="ic s"><use href="#i-alert"/></svg>This email is already registered. Sign in instead?</div></div>
+        <div class="fld"><label>Password <i>*</i></label><div class="in">••••••••••••</div><div class="hint">At least 10 characters.</div></div>
+        <span class="btn p w">Create account</span>
+      </div>
+      <p class="note"><span class="req">FR-REG-02</span> <span class="req">FR-REG-05</span> Format and uniqueness are checked; errors show inline under the field, with the field border in danger red.</p>
+    </figure>
+
+    <figure class="fr" id="f1-3" style="grid-area:1/3">
+      <figcaption><b>1.3</b>Account active<span class="who">Patient</span><code>/register/done</code></figcaption>
+      <div class="screen" data-shell="public">
+        <div class="empty">
+          <div class="ring ok"><svg class="ic l"><use href="#i-check"/></svg></div>
+          <h3>Your account is active</h3>
+          <p>Patient accounts don't need approval. Sign in to see your health record.</p>
+          <span class="btn p mt" style="margin-top:16px">Sign in</span>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-REG-06</span> Saved as active immediately.</p>
+    </figure>
+    <div class="term solo" id="t1-a" style="grid-area:1/4">Sign in<small>Flow 2</small></div>
+
+    <figure class="fr" id="f1-4" style="grid-area:2/2">
+      <figcaption><b>1.4</b>Employee form (doctor)<span class="who">Visitor</span><code>/register?type=employee</code></figcaption>
+      <div class="screen" data-shell="public">
+        <div class="seg"><span>Patient</span><span class="on">Employee</span><span>Hospital</span></div>
+        <div class="fld"><label>Role <i>*</i></label>
+          <div class="row"><span class="rd on">Doctor</span><span class="rd">Nurse</span><span class="rd">Resource coordinator</span></div></div>
+        <div class="g2">
+          <div class="fld"><label>Full name <i>*</i></label><div class="in">Karim Hassan</div></div>
+          <div class="fld"><label>Email <i>*</i></label><div class="in">k.hassan@mail.com</div></div>
+        </div>
+        <div class="fld"><label>Password <i>*</i></label><div class="in">••••••••••••</div></div>
+        <div class="fld"><label>Hospital <i>*</i></label><div class="in sel">Al-Noor General Hospital</div><div class="hint">Only registered, active hospitals can be selected.</div></div>
+        <div class="g2">
+          <div class="fld"><label>Syndicate no. <i>*</i></label><div class="in mono">SYN-48213</div></div>
+          <div class="fld"><label>Syndicate card photo <i>*</i></label><div class="drop"><svg class="ic s"><use href="#i-upload"/></svg>card.jpg<svg class="ic s ok"><use href="#i-check"/></svg></div></div>
+        </div>
+        <span class="btn p w">Submit for approval</span>
+      </div>
+      <p class="note"><span class="req">FR-REG-04</span> <span class="req">FR-REG-08</span> Syndicate fields appear only for Doctor. Unknown or inactive hospital → error <b>“Hospital not registered”</b> under the Hospital field.</p>
+    </figure>
+
+    <figure class="fr" id="f1-5" style="grid-area:2/3">
+      <figcaption><b>1.5</b>Waiting for approval<span class="who">Employee</span><code>/register/pending</code></figcaption>
+      <div class="screen" data-shell="public">
+        <div class="row" style="gap:10px"><span class="ring warn" style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none"><svg class="ic"><use href="#i-clock"/></svg></span>
+          <div><h3 class="t">Waiting for approval</h3><div class="muted small">We'll notify k.hassan@mail.com at each step.</div></div></div>
+        <ul class="vsteps">
+          <li class="done"><b>Registration submitted</b>2 Dec 2026, 09:14</li>
+          <li class="cur"><b>Hospital review</b>Al-Noor General Hospital checks your details and sets your role.</li>
+          <li><b>Platform admin review</b>Doctors only: syndicate number and card photo.</li>
+          <li><b>Account active</b>You can sign in.</li>
+        </ul>
+        <span class="btn s w">Back to home</span>
+      </div>
+      <p class="note"><span class="req">FR-REG-09</span> Saved as <b>Pending</b>; the Hospital Account is notified. Doctor states: Pending hospital → Pending admin → Active / Rejected.</p>
+    </figure>
+
+    <figure class="fr" id="f1-6" style="grid-area:2/4">
+      <figcaption><b>1.6</b>Approvals · employees<span class="who">Hospital Account</span><code>/approvals</code></figcaption>
+      <div class="screen" data-shell="app" data-role="hospital" data-nav="approvals" data-user="AN" data-hosp="Al-Noor General" data-badge="3">
+        <h3 class="t">Approvals</h3>
+        <div class="tabs"><span class="on">Employees (3)</span><span>Resource changes (2)</span></div>
+        <div class="card sel">
+          <div class="row"><span class="av">KH</span><div style="flex:1"><div class="strong">Karim Hassan</div><div class="muted small">Doctor · submitted 2 Dec, 09:14</div></div><span class="chip c-warn"><svg class="ic"><use href="#i-clock"/></svg>Pending</span></div>
+          <dl class="kv mt"><dt>Email</dt><dd>k.hassan@mail.com</dd><dt>Syndicate no.</dt><dd class="mono">SYN-48213</dd><dt>Card photo</dt><dd class="lnk">card.jpg</dd></dl>
+          <div class="g2 mt">
+            <div class="fld"><label>Role</label><div class="in sel">Doctor</div></div>
+            <div class="fld"><label>Resource types</label><div class="in dis">Coordinators only</div></div>
+          </div>
+          <div class="btns" style="margin-top:4px"><span class="btn do sm">Reject</span><span class="btn p sm">Approve · send to Admin</span></div>
+        </div>
+        <div class="card"><div class="row"><span class="av">SF</span><div style="flex:1"><div class="strong">Salma Fathy</div><div class="muted small">Nurse · 1 Dec</div></div><svg class="ic s muted"><use href="#i-chev"/></svg></div></div>
+      </div>
+      <p class="note"><span class="req">FR-REG-10…12</span> Hospital sets role and assigned resource types. Nurse / coordinator → <b>Active</b> on approve. Doctor → Admin queue. Reject notifies the employee.</p>
+    </figure>
+
+    <figure class="fr" id="f1-7" style="grid-area:2/5">
+      <figcaption><b>1.7</b>Approvals · doctors<span class="who">Admin</span><code>/admin/approvals</code></figcaption>
+      <div class="screen" data-shell="app" data-role="admin" data-nav="approvals" data-user="PA" data-badge="2">
+        <h3 class="t">Approvals</h3>
+        <div class="tabs"><span>Hospitals (1)</span><span class="on">Doctors (1)</span></div>
+        <div class="row between"><div><div class="strong">Dr. Karim Hassan</div><div class="muted small">Al-Noor General Hospital · approved by hospital 2 Dec, 10:02</div></div><span class="chip c-warn">Pending admin</span></div>
+        <div class="g2 mt">
+          <div><div class="small muted">Syndicate no.</div><div class="mono strong" style="font-size:14px;margin-top:2px">SYN-48213</div></div>
+          <div class="imgph">syndicate card photo</div>
+        </div>
+        <div class="cb on mt">Syndicate number matches the card</div>
+        <div class="cb">Checked against the syndicate register</div>
+        <div class="btns"><span class="btn do">Reject</span><span class="btn p">Activate doctor</span></div>
+      </div>
+      <p class="note"><span class="req">FR-REG-12</span> Manual verification. Activate links the doctor to the hospital and notifies; Reject notifies.</p>
+    </figure>
+
+    <figure class="fr" id="f1-8" style="grid-area:2/6">
+      <figcaption><b>1.8</b>Notifications<span class="who">Doctor</span><code>/notifications</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="notif" data-user="KH" data-hosp="Al-Noor General" data-badge="2">
+        <h3 class="t">Notifications</h3>
+        <div class="tabs"><span class="on">All</span><span>Unread (2)</span></div>
+        <div class="ni unread"><span class="ico ok"><svg class="ic"><use href="#i-check"/></svg></span><div class="tx"><b>Your account is active</b>You're linked to Al-Noor General Hospital as Doctor. You can now look up patient records.</div><time>10:15</time></div>
+        <div class="ni unread"><span class="ico info"><svg class="ic"><use href="#i-building"/></svg></span><div class="tx"><b>Hospital approved your registration</b>Waiting for platform admin review.</div><time>10:02</time></div>
+        <span class="btn p sm mt">Go to Patient Lookup</span>
+      </div>
+      <p class="note"><span class="req">FR-NOT-02</span> In-app only for now; email / SMS TBD <span class="req">A-13</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f1-9" style="grid-area:3/2">
+      <figcaption><b>1.9</b>Hospital form<span class="who">Visitor</span><code>/register?type=hospital</code></figcaption>
+      <div class="screen" data-shell="public">
+        <div class="seg"><span>Patient</span><span>Employee</span><span class="on">Hospital</span></div>
+        <div class="fld"><label>Hospital name <i>*</i></label><div class="in">Nile Medical Center</div></div>
+        <div class="g2">
+          <div class="fld"><label>City <i>*</i></label><div class="in">Giza</div></div>
+          <div class="fld"><label>Phone <i>*</i></label><div class="in">+20 2 3456 7890</div></div>
+        </div>
+        <div class="g2">
+          <div class="fld"><label>Email <i>*</i></label><div class="in">admin@nilemc.example</div></div>
+          <div class="fld"><label>Password <i>*</i></label><div class="in">••••••••••••</div></div>
+        </div>
+        <div class="fld"><label>Tax number <i>*</i></label><div class="in mono">300-118-442</div></div>
+        <div class="fld"><label>Registration document (PDF or image) <i>*</i></label><div class="drop"><svg class="ic s"><use href="#i-file"/></svg>licence-2026.pdf · 840&nbsp;KB<svg class="ic s ok"><use href="#i-check"/></svg></div></div>
+        <span class="btn p w">Submit for review</span>
+      </div>
+      <p class="note"><span class="req">FR-REG-03</span> <span class="req">IR-04</span> Uploads accept image or PDF.</p>
+    </figure>
+
+    <figure class="fr" id="f1-10" style="grid-area:3/3">
+      <figcaption><b>1.10</b>Approvals · hospitals<span class="who">Admin</span><code>/admin/approvals</code></figcaption>
+      <div class="screen" data-shell="app" data-role="admin" data-nav="approvals" data-user="PA" data-badge="1">
+        <h3 class="t">Approvals</h3>
+        <div class="tabs"><span class="on">Hospitals (1)</span><span>Doctors (0)</span></div>
+        <table class="tbl"><thead><tr><th>Hospital</th><th>Tax no.</th><th>Status</th></tr></thead>
+          <tbody><tr class="hl"><td>Nile Medical Center</td><td class="mono">300-118-442</td><td><span class="chip c-warn">Pending</span></td></tr></tbody></table>
+        <div class="card mt">
+          <dl class="kv"><dt>Submitted</dt><dd>2 Dec 2026, 08:30</dd><dt>Document</dt><dd class="row" style="gap:4px"><svg class="ic s"><use href="#i-file"/></svg><span class="lnk">licence-2026.pdf</span></dd><dt>Contact</dt><dd>admin@nilemc.example</dd></dl>
+          <div class="cb on mt">Tax number matches the document</div>
+        </div>
+        <div class="btns"><span class="btn do">Reject</span><span class="btn p">Approve hospital</span></div>
+      </div>
+      <p class="note"><span class="req">FR-REG-07</span> Both outcomes notify the hospital.</p>
+    </figure>
+    <div class="term solo" id="t1-b" style="grid-area:3/4">Hospital active · can approve employees<small>notified</small></div>
+
+  </div></div>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 2 · Sign in                                                    -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-2">
+  <header class="fh"><span class="fnum">2</span><div>
+    <h2>Sign in &amp; role routing</h2>
+    <p>All users · <span class="req">FR-AUTH-01…04</span> No valid session → login page. Only active accounts can sign in; each role lands on its main page.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c2" style="--cols:2">
+
+    <figure class="fr" id="f2-1" style="grid-area:1/1">
+      <figcaption><b>2.1</b>Sign in<span class="who">Any user</span><code>/login</code></figcaption>
+      <div class="screen" data-shell="public">
+        <h3 class="t">Sign in</h3>
+        <p class="st">Use the email you registered with.</p>
+        <div class="fld"><label>Email</label><div class="in focus">k.hassan@mail.com</div></div>
+        <div class="fld"><label>Password</label><div class="in">••••••••••••</div></div>
+        <span class="btn p w">Sign in</span>
+        <p class="foot">New here? <span class="lnk">Create an account</span></p>
+        <div class="divider">or</div>
+        <div class="ban b-err" style="align-items:center"><svg class="ic"><use href="#i-alert"/></svg><div style="flex:1"><b>Doctor without an account?</b>Read-only emergency access to a patient's record.</div><span class="btn do sm">Emergency access</span></div>
+        <div class="row" style="justify-content:center"><span class="lnk small">Search available resources without signing in →</span></div>
+      </div>
+      <p class="note"><span class="req">FR-AUTH-01/02</span> Emergency entry is always one click from the login page <span class="req">NFR-USE-01</span>.</p>
+    </figure>
+
+    <div class="stack" style="grid-area:1/2">
+      <div class="term" id="t2-1">Patient → My Record<small>Flow 3</small></div>
+      <div class="term" id="t2-2">Doctor / Nurse → Patient Lookup<small>Flow 4</small></div>
+      <div class="term" id="t2-3">Coordinator → My Resources<small>Flow 8</small></div>
+      <div class="term" id="t2-4">Hospital Account → Approvals<small>Flow 1, 8</small></div>
+      <div class="term" id="t2-5">Admin → Approvals<small>Flow 1</small></div>
+      <div class="term alt" id="t2-6" style="margin-top:22px">Create an account<small>Flow 1</small></div>
+      <div class="term alt" id="t2-7">Emergency access<small>Flow 5</small></div>
+      <div class="term alt" id="t2-8">Search resources (no sign-in)<small>Flow 6</small></div>
+    </div>
+
+    <figure class="fr" id="f2-2" style="grid-area:2/2">
+      <figcaption><b>2.2</b>Sign-in failed<span class="who">Any user</span><code>/login</code></figcaption>
+      <div class="screen" data-shell="public">
+        <h3 class="t">Sign in</h3>
+        <p class="st">Use the email you registered with.</p>
+        <div class="ban b-err"><svg class="ic"><use href="#i-alert"/></svg><div><b>Email or password is incorrect.</b>Check both and try again.</div></div>
+        <div class="fld err"><label>Email</label><div class="in">k.hassan@mail.com</div></div>
+        <div class="fld err"><label>Password</label><div class="in">••••••••</div></div>
+        <span class="btn p w">Sign in</span>
+        <div class="ban b-warn mt"><svg class="ic"><use href="#i-clock"/></svg><div><b>Variant · inactive account</b>“Your account is waiting for approval. We'll notify you when it's active.” Rejected accounts: “This account was not approved.”</div></div>
+      </div>
+      <p class="note"><span class="req">FR-AUTH-02/03</span> Don't reveal which field was wrong. Session expiry (<span class="req">NFR-SEC-04</span>) returns here with an info banner.</p>
+    </figure>
+
+  </div></div>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 3 · Patient record                                             -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-3">
+  <header class="fh"><span class="fnum">3</span><div>
+    <h2>Patient: own record, notifications &amp; amendment approval</h2>
+    <p>Patient · <span class="req">FR-REC-01</span> <span class="req">FR-MED-06…09</span> <span class="req">FR-NOT-01</span> Record is read-only; the patient approves or rejects doctors' amendments.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c3" style="--cols:4">
+
+    <figure class="fr" id="f3-1" style="grid-area:1/1">
+      <figcaption><b>3.1</b>My Record<span class="who">Patient</span><code>/record</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="record" data-user="MA" data-badge="4">
+        <div class="row between"><h3 class="t">My health record</h3><span class="chip c-neu"><svg class="ic"><use href="#i-lock"/></svg>Read-only</span></div>
+        <div class="pstrip mt"><span class="av lg">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub"><span class="mono">29503140102335</span> · 31 · F</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O+</span></div>
+        <div class="tabs"><span>Diagnoses</span><span class="on">Medications</span><span>Treatments</span><span>Lab results</span></div>
+        <div class="ent"><div class="tx"><b>Metformin 500&nbsp;mg · twice daily</b><span>Dr. Laila Mostafa · Al-Noor General · 14 Mar 2025</span></div><span class="chip c-neu">v1</span></div>
+        <div class="ent"><div class="tx"><b>Amlodipine 5&nbsp;mg · once daily</b><span>Dr. Karim Hassan · Al-Noor General · 9 Sep 2026</span></div><span class="chip c-neu">v1</span></div>
+        <div class="ent"><div class="tx"><b>Atorvastatin 20&nbsp;mg · at night</b><span>Dr. Karim Hassan · Al-Noor General · 9 Sep 2026</span></div><span class="chip c-neu">v1</span></div>
+      </div>
+      <p class="note">Every entry shows author, hospital and date. No edit controls anywhere for patients.</p>
+    </figure>
+
+    <figure class="fr" id="f3-2" style="grid-area:1/2">
+      <figcaption><b>3.2</b>Notifications<span class="who">Patient</span><code>/notifications</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="notif" data-user="MA" data-badge="4">
+        <h3 class="t">Notifications</h3>
+        <div class="tabs"><span class="on">All</span><span>Unread (4)</span></div>
+        <div class="ni unread"><span class="ico warn"><svg class="ic"><use href="#i-pen"/></svg></span><div class="tx"><b>Change awaiting your approval</b>Dr. Karim Hassan wants to change Metformin 500&nbsp;mg → 850&nbsp;mg.<div class="mt" style="margin-top:5px"><span class="btn p sm">Review</span></div></div><time>10:51</time></div>
+        <div class="ni unread"><span class="ico teal"><svg class="ic"><use href="#i-activity"/></svg></span><div class="tx"><b>New entry added</b>Nurse Salma Fathy added vitals · Al-Noor General.</div><time>10:47</time></div>
+        <div class="ni unread"><span class="ico info"><svg class="ic"><use href="#i-eye"/></svg></span><div class="tx"><b>Your record was viewed</b>Dr. Karim Hassan · Al-Noor General Hospital.</div><time>10:42</time></div>
+        <div class="ni unread"><span class="ico err"><svg class="ic"><use href="#i-alert"/></svg></span><div class="tx"><b>Emergency access to your record</b>Dr. Youssef Samir · licence 77120 · Nile Medical Center. Reason: “Unconscious on arrival.”</div><time>1 Dec</time></div>
+      </div>
+      <p class="note"><span class="req">FR-NOT-01</span> Views, new entries, pending amendments and emergency access. Emergency items always use the danger style.</p>
+    </figure>
+
+    <figure class="fr" id="f3-3" style="grid-area:1/3">
+      <figcaption><b>3.3</b>Review amendment<span class="who">Patient</span><code>/amendments/:id</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="amend" data-user="MA" data-badge="3">
+        <div class="back"><svg class="ic"><use href="#i-back"/></svg>Pending amendments</div>
+        <h3 class="t">Review a change to your record</h3>
+        <p class="st">Medication · proposed by Dr. Karim Hassan, Al-Noor General Hospital · 2 Dec 2026, 10:51</p>
+        <div class="dif old"><small>Current · v1</small><span>Metformin 500&nbsp;mg · twice daily</span></div>
+        <div class="dif new"><small>Proposed</small>Metformin 850&nbsp;mg · twice daily</div>
+        <dl class="kv mt mb"><dt>Doctor's reason</dt><dd>HbA1c 8.1% on 28 Nov; dose increase.</dd></dl>
+        <div class="ban b-info"><svg class="ic"><use href="#i-info"/></svg><div>Approving saves a new version; the current one stays in your history. Rejecting leaves the entry unchanged.</div></div>
+        <div class="btns"><span class="btn do">Reject</span><span class="btn p">Approve change</span></div>
+      </div>
+      <p class="note"><span class="req">FR-MED-07</span> No timeout or proxy approver yet <span class="req">A-3</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f3-4" style="grid-area:1/4">
+      <figcaption><b>3.4</b>Entry · version history<span class="who">Patient</span><code>/record/entries/:id</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="record" data-user="MA" data-badge="3">
+        <div class="toast"><svg class="ic"><use href="#i-check"/></svg>Change approved · saved as version 2</div>
+        <div class="back"><svg class="ic"><use href="#i-back"/></svg>Medications</div>
+        <div class="row between"><h3 class="t">Metformin 850&nbsp;mg · twice daily</h3><span class="chip c-ok">Current · v2</span></div>
+        <div class="row mt muted small" style="gap:5px"><svg class="ic s"><use href="#i-history"/></svg>Version history</div>
+        <ul class="vsteps" style="margin-top:8px">
+          <li class="done"><b>v2 · 850&nbsp;mg · twice daily</b>Dr. Karim Hassan · Al-Noor General · approved by you 2 Dec 2026, 10:58</li>
+          <li><b>v1 · 500&nbsp;mg · twice daily</b>Dr. Laila Mostafa · Al-Noor General · 14 Mar 2025</li>
+        </ul>
+      </div>
+      <p class="note"><span class="req">FR-MED-08</span> <span class="req">NFR-INT-01</span> Versions are never overwritten. Doctor gets a confirmation.</p>
+    </figure>
+
+    <figure class="fr" id="f3-5" style="grid-area:2/4">
+      <figcaption><b>3.5</b>Pending amendments · history<span class="who">Patient</span><code>/amendments</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="amend" data-user="MA" data-badge="3">
+        <div class="toast"><svg class="ic" style="color:var(--toastFg)"><use href="#i-info"/></svg>You rejected the change. The entry is unchanged.</div>
+        <h3 class="t">Pending amendments</h3>
+        <div class="tabs"><span>Pending (0)</span><span class="on">History</span></div>
+        <table class="tbl"><thead><tr><th>Entry</th><th>Doctor</th><th>Decision</th></tr></thead><tbody>
+          <tr><td>Metformin dose</td><td>Dr. K. Hassan</td><td><span class="chip c-err"><svg class="ic"><use href="#i-x"/></svg>Rejected</span></td></tr>
+          <tr><td>Hypertension stage</td><td>Dr. L. Mostafa</td><td><span class="chip c-ok"><svg class="ic"><use href="#i-check"/></svg>Approved</span></td></tr>
+        </tbody></table>
+      </div>
+      <p class="note"><span class="req">FR-MED-09</span> The doctor sees <b>“Update rejected”</b> (Flow 4.7).</p>
+    </figure>
+
+  </div></div>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 4 · Staff record access                                        -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-4">
+  <header class="fh"><span class="fnum">4</span><div>
+    <h2>Staff: patient lookup, add entries, amend</h2>
+    <p>Doctor, Nurse · <span class="req">FR-REC-02…06</span> <span class="req">FR-MED-01…06</span> <span class="req">FR-AUTH-05</span> Every view is logged and notified; new entries save directly; amendments wait for the patient.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c4" style="--cols:5">
+
+    <figure class="fr" id="f4-1" style="grid-area:1/1">
+      <figcaption><b>4.1</b>Patient Lookup<span class="who">Doctor / Nurse</span><code>/patients</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+        <h3 class="t">Patient lookup</h3>
+        <p class="st">Find a patient by national ID.</p>
+        <div class="fld"><label>National ID</label>
+          <div class="row"><div class="in mono focus" style="flex:1">29503140102335</div><span class="btn p"><svg class="ic"><use href="#i-search"/></svg>Look up</span></div></div>
+        <div class="ban b-neu mt"><svg class="ic"><use href="#i-shield"/></svg><div>Opening a record is logged with your name, role and hospital, and the patient is notified.</div></div>
+      </div>
+      <p class="note"><span class="req">FR-REC-02</span> No recent-patients list (privacy). Any doctor / nurse can open any record today <span class="req">A-2</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f4-2" style="grid-area:1/2">
+      <figcaption><b>4.2</b>Patient record<span class="who">Doctor / Nurse</span><code>/patients/:nid</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+        <div class="row small muted mb" style="gap:5px"><svg class="ic s"><use href="#i-eye"/></svg>View logged · patient notified · 10:42</div>
+        <div class="pstrip"><span class="av lg">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub"><span class="mono">29503140102335</span> · 31 · F</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O+</span></div>
+        <div class="row mt"><span class="chip c-err"><svg class="ic"><use href="#i-alert"/></svg>Allergy: Penicillin</span><span class="chip c-warn">Type 2 diabetes</span><span class="sp"></span><span class="btn p sm"><svg class="ic"><use href="#i-plus"/></svg>Add entry</span></div>
+        <div class="tabs"><span>Diagnoses</span><span class="on">Medications</span><span>Treatments</span><span>Labs</span><span>Vitals</span><span>Notes</span></div>
+        <div class="ent"><div class="tx"><b>Metformin 500&nbsp;mg · twice daily</b><span>Dr. Laila Mostafa · 14 Mar 2025 · v1</span></div><span class="btn g sm"><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+        <div class="ent"><div class="tx"><b>Amlodipine 5&nbsp;mg · once daily</b><span>Dr. Karim Hassan · 9 Sep 2026 · v1</span></div><span class="btn g sm"><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+      </div>
+      <p class="note"><span class="req">FR-REC-04/05</span> “Amend” renders for doctors only. Nurses calling it get <b>“Access denied”</b> <span class="req">FR-MED-05</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f4-3" style="grid-area:1/3">
+      <figcaption><b>4.3</b>Add entry (nurse)<span class="who">Nurse</span><code>modal</code></figcaption>
+      <div class="screen" data-shell="app" data-role="nurse" data-nav="lookup" data-user="SF" data-hosp="Al-Noor General">
+        <div class="scrim"><div class="skel" style="width:60%"></div><div class="skel" style="width:85%"></div>
+          <div class="dlg">
+            <h4 class="t">Add entry · Mona Adel Ibrahim</h4>
+            <div class="seg"><span>Nursing note</span><span>Lab result</span><span class="on">Vitals</span></div>
+            <div class="g3">
+              <div class="fld"><label>Blood pressure</label><div class="in">128 / 84</div><div class="hint">mmHg</div></div>
+              <div class="fld err"><label>Blood glucose</label><div class="in">12o</div><div class="msg">Enter a number</div></div>
+              <div class="fld"><label>Pulse</label><div class="in">76</div><div class="hint">bpm</div></div>
+            </div>
+            <div class="hint">Saved with your name, Al-Noor General and the time.</div>
+            <div class="btns"><span class="btn s">Cancel</span><span class="btn p">Save entry</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-MED-02/03</span> Doctor categories: Diagnosis · Medication · Treatment <span class="req">FR-MED-01</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f4-4" style="grid-area:1/4">
+      <figcaption><b>4.4</b>Entry saved<span class="who">Nurse</span><code>/patients/:nid</code></figcaption>
+      <div class="screen" data-shell="app" data-role="nurse" data-nav="lookup" data-user="SF" data-hosp="Al-Noor General">
+        <div class="toast"><svg class="ic"><use href="#i-check"/></svg>Vitals saved · patient notified</div>
+        <div class="pstrip"><span class="av">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub mono">29503140102335</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O+</span></div>
+        <div class="tabs"><span>Diagnoses</span><span>Medications</span><span>Labs</span><span class="on">Vitals</span><span>Notes</span></div>
+        <div class="ent new"><div class="tx"><b>BP 128/84 · Glucose 126&nbsp;mg/dL · Pulse 76</b><span>Salma Fathy (Nurse) · Al-Noor General · 2 Dec 2026, 10:47</span></div><span class="chip c-teal">New</span></div>
+        <div class="ent"><div class="tx"><b>BP 135/88 · Glucose 141&nbsp;mg/dL · Pulse 80</b><span>Salma Fathy (Nurse) · Al-Noor General · 28 Nov 2026</span></div></div>
+      </div>
+      <p class="note"><span class="req">FR-MED-04</span> Saved directly with author, hospital, timestamp; logged. Nurses can't correct their own entries yet <span class="req">A-16</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f4-5" style="grid-area:2/3">
+      <figcaption><b>4.5</b>Amend entry<span class="who">Doctor</span><code>modal</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+        <div class="scrim"><div class="skel" style="width:70%"></div>
+          <div class="dlg">
+            <h4 class="t">Amend entry · Medication</h4>
+            <dl class="kv mb"><dt>Current (v1)</dt><dd>Metformin 500&nbsp;mg · twice daily</dd></dl>
+            <div class="g2">
+              <div class="fld"><label>Dose <i>*</i></label><div class="in focus">850&nbsp;mg</div></div>
+              <div class="fld"><label>Frequency <i>*</i></label><div class="in sel">Twice daily</div></div>
+            </div>
+            <div class="fld"><label>Reason for change <i>*</i></label><div class="in ta">HbA1c 8.1% on 28 Nov; dose increase.</div></div>
+            <div class="ban b-warn"><svg class="ic"><use href="#i-clock"/></svg><div>Not applied until the patient approves. The current version is kept.</div></div>
+            <div class="btns" style="margin-top:0"><span class="btn s">Cancel</span><span class="btn p"><svg class="ic"><use href="#i-send"/></svg>Send for approval</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-MED-05/06</span> Doctors only.</p>
+    </figure>
+
+    <figure class="fr" id="f4-6" style="grid-area:2/4">
+      <figcaption><b>4.6</b>Amendment pending<span class="who">Doctor</span><code>/patients/:nid</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+        <div class="toast"><svg class="ic"><use href="#i-send"/></svg>Sent to Mona Adel Ibrahim for approval</div>
+        <div class="tabs" style="margin-top:0"><span>Diagnoses</span><span class="on">Medications</span><span>Treatments</span><span>Labs</span></div>
+        <div class="ent"><div class="tx"><b>Metformin 500&nbsp;mg · twice daily</b><span>Dr. Laila Mostafa · 14 Mar 2025 · v1</span>
+          <div class="mt" style="margin-top:6px"><span class="chip c-warn"><svg class="ic"><use href="#i-clock"/></svg>Amendment pending patient approval</span></div>
+          <span style="display:block;margin-top:4px">Proposed: 850&nbsp;mg · twice daily · sent 10:51</span></div></div>
+        <div class="ent"><div class="tx"><b>Amlodipine 5&nbsp;mg · once daily</b><span>Dr. Karim Hassan · 9 Sep 2026 · v1</span></div><span class="btn g sm"><svg class="ic"><use href="#i-pen"/></svg>Amend</span></div>
+      </div>
+      <p class="note">The entry keeps showing the current value; a second amend on the same entry is disabled while one is pending.</p>
+    </figure>
+
+    <figure class="fr" id="f4-7" style="grid-area:2/5">
+      <figcaption><b>4.7</b>Amendment outcome<span class="who">Doctor</span><code>/notifications</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="notif" data-user="KH" data-hosp="Al-Noor General" data-badge="2">
+        <h3 class="t">Notifications</h3>
+        <div class="tabs"><span class="on">All</span><span>Unread (2)</span></div>
+        <div class="ni unread"><span class="ico ok"><svg class="ic"><use href="#i-check"/></svg></span><div class="tx"><b>Amendment approved</b>Mona Adel Ibrahim approved Metformin 850&nbsp;mg. Saved as version 2.</div><time>10:58</time></div>
+        <div class="ni unread"><span class="ico err"><svg class="ic"><use href="#i-x"/></svg></span><div class="tx"><b>Update rejected</b>Ahmed Saleh rejected your change to Asthma (mild → moderate). The entry is unchanged.</div><time>1 Dec</time></div>
+      </div>
+      <p class="note"><span class="req">FR-MED-08/09</span></p>
+    </figure>
+
+    <figure class="fr" id="f4-8" style="grid-area:3/2">
+      <figcaption><b>4.8</b>Patient not found<span class="who">Doctor / Nurse</span><code>/patients?nid=…</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+        <div class="empty">
+          <div class="ring neu"><svg class="ic l"><use href="#i-search"/></svg></div>
+          <h3>Patient not found</h3>
+          <p>No record matches <span class="mono strong">29912010104471</span>. Check the number, or create the patient's record.</p>
+          <div class="btns" style="justify-content:center;margin-top:16px"><span class="btn s">Search again</span><span class="btn p"><svg class="ic"><use href="#i-plus"/></svg>Create patient</span></div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-REC-03</span></p>
+    </figure>
+
+    <figure class="fr" id="f4-9" style="grid-area:3/3">
+      <figcaption><b>4.9</b>New patient record<span class="who">Doctor / Nurse</span><code>/patients/new</code></figcaption>
+      <div class="screen" data-shell="app" data-role="doctor" data-nav="lookup" data-user="KH" data-hosp="Al-Noor General">
+        <h3 class="t">New patient record</h3>
+        <p class="st">Creates the patient account and an empty record.</p>
+        <div class="sw on">Newborn · link to a guardian's record</div>
+        <div class="g2">
+          <div class="fld"><label>National ID</label><div class="in mono">29912010104471</div></div>
+          <div class="fld"><label>Date of birth <i>*</i></label><div class="in">01 / 12 / 2026</div></div>
+        </div>
+        <div class="fld"><label>Full name <i>*</i></label><div class="in">Baby of Mona Adel Ibrahim</div></div>
+        <div class="g2">
+          <div class="fld"><label>Sex <i>*</i></label><div class="in sel">Female</div></div>
+          <div class="fld"><label>Blood type</label><div class="in sel">O+</div></div>
+        </div>
+        <div class="fld"><label>Guardian national ID <i>*</i></label><div class="in mono">29503140102335</div><div class="hint ok"><svg class="ic s"><use href="#i-check"/></svg>Mona Adel Ibrahim</div></div>
+        <div class="btns"><span class="btn s">Cancel</span><span class="btn p">Create record</span></div>
+      </div>
+      <p class="note"><span class="req">FR-REC-06</span> Newborn variant shown. Newborn ID, guardian access <span class="req">A-4</span>; how staff-created patients get login details <span class="req">A-5</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f4-10" style="grid-area:4/2">
+      <figcaption><b>4.10</b>No access<span class="who">Coordinator / other</span><code>/patients</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="" data-user="ON" data-hosp="Al-Noor General">
+        <div class="empty">
+          <div class="ring err"><svg class="ic l"><use href="#i-lock"/></svg></div>
+          <h3>No access to medical records</h3>
+          <p>Only doctors and nurses can open patient records. Your role: Resource Coordinator.</p>
+          <span class="btn s" style="margin-top:16px">Go to My Resources</span>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-AUTH-05/06</span> Enforced on the server; this page covers direct-URL attempts.</p>
+    </figure>
+
+  </div></div>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 5 · Emergency access                                           -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-5">
+  <header class="fh"><span class="fnum">5</span><div>
+    <h2>Emergency access (doctor without an account)</h2>
+    <p>Unregistered doctor · <span class="req">FR-EMG-01…07</span> <span class="req">NFR-USE-01</span> Fewest steps to the summary. Read-only, logged, patient notified. Identity checks TBD <span class="req">A-1</span>.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c5" style="--cols:4">
+
+    <figure class="fr" id="f5-1" style="grid-area:1/1">
+      <figcaption><b>5.1</b>Identify yourself<span class="who">Unregistered doctor</span><code>/emergency</code></figcaption>
+      <div class="screen" data-shell="emg">
+        <h3 class="t">Emergency access</h3>
+        <p class="st">For doctors without an account. You can read, not edit.</p>
+        <div class="g2">
+          <div class="fld"><label>Full name <i>*</i></label><div class="in">Youssef Samir</div></div>
+          <div class="fld"><label>Licence number <i>*</i></label><div class="in mono">77120</div></div>
+        </div>
+        <div class="fld"><label>Your hospital <i>*</i></label><div class="in sel">Nile Medical Center</div></div>
+        <div class="fld"><label>Is this a medical emergency? <i>*</i></label>
+          <div class="rd on danger">Yes, a patient needs care now</div><div class="rd">No</div></div>
+        <div class="ban b-warn"><svg class="ic"><use href="#i-shield"/></svg><div>Your name, licence, hospital and reason are logged, and the patient is notified.</div></div>
+        <span class="btn d w">Continue</span>
+      </div>
+      <p class="note"><span class="req">FR-EMG-01</span> Red app bar marks the whole emergency mode.</p>
+    </figure>
+    <div class="term alt" id="t5-1" style="grid-area:2/1">Not an emergency → Sign in / Register<small>Flow 2</small></div>
+
+    <figure class="fr" id="f5-2" style="grid-area:1/2">
+      <figcaption><b>5.2</b>Reason &amp; patient<span class="who">Unregistered doctor</span><code>/emergency/patient</code></figcaption>
+      <div class="screen" data-shell="emg">
+        <h3 class="t">Reason and patient</h3>
+        <p class="st">Step 2 of 2</p>
+        <div class="fld"><label>Emergency reason <i>*</i></label><div class="in ta">Unconscious on arrival, suspected hypoglycaemia.</div></div>
+        <div class="fld"><label>Patient national ID <i>*</i></label><div class="in mono focus">29503140102335</div></div>
+        <span class="btn d w mt">Open emergency summary</span>
+        <p class="foot">You'll see the summary first, then the full record. Nothing can be edited.</p>
+      </div>
+      <p class="note"><span class="req">FR-EMG-03</span></p>
+    </figure>
+
+    <figure class="fr" id="f5-3" style="grid-area:1/3">
+      <figcaption><b>5.3</b>Emergency summary<span class="who">Unregistered doctor</span><code>/emergency/summary</code></figcaption>
+      <div class="screen" data-shell="emg">
+        <div class="row between mb"><div><div class="strong" style="font-size:14px">Mona Adel Ibrahim</div><div class="small muted">31 · F · <span class="mono">29503140102335</span></div></div><span class="chip c-neu"><svg class="ic"><use href="#i-lock"/></svg>Read-only</span></div>
+        <div style="display:grid;grid-template-columns:96px 1fr;gap:0 8px">
+          <div class="tile bt"><small>Blood type</small><b>O+</b></div>
+          <div class="tile"><small>Allergies</small><div class="row" style="flex-wrap:wrap;gap:4px"><span class="chip c-err">Penicillin</span><span class="chip c-err">Sulfa drugs</span></div></div>
+        </div>
+        <div class="tile"><small>Chronic diseases</small><ul><li>Type 2 diabetes</li><li>Hypertension</li></ul></div>
+        <div class="tile"><small>Current medications</small><ul><li>Metformin 850&nbsp;mg · twice daily</li><li>Amlodipine 5&nbsp;mg · once daily</li></ul></div>
+        <div class="small muted mb">Access logged 22:08 · patient notified</div>
+        <span class="btn s w">View full record (read-only)</span>
+      </div>
+      <p class="note"><span class="req">FR-EMG-04</span> Four facts, largest first; blood type is the biggest number on screen.</p>
+    </figure>
+
+    <figure class="fr" id="f5-4" style="grid-area:1/4">
+      <figcaption><b>5.4</b>Full record · read-only<span class="who">Unregistered doctor</span><code>/emergency/record</code></figcaption>
+      <div class="screen" data-shell="emg">
+        <div class="ban b-err"><svg class="ic"><use href="#i-alert"/></svg><div><b>Emergency access · read-only</b>Dr. Youssef Samir · Nile Medical Center · logged 22:08</div></div>
+        <div class="pstrip"><span class="av">MA</span><div><div class="nm">Mona Adel Ibrahim</div><div class="sub mono">29503140102335</div></div><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O+</span></div>
+        <div class="tabs"><span class="on">Diagnoses</span><span>Medications</span><span>Treatments</span><span>Labs</span><span>Vitals</span></div>
+        <div class="ent"><div class="tx"><b>Type 2 diabetes</b><span>Dr. Laila Mostafa · Al-Noor General · 14 Mar 2025</span></div><svg class="ic s muted"><use href="#i-lock"/></svg></div>
+        <div class="ent"><div class="tx"><b>Hypertension, stage 2</b><span>Dr. Laila Mostafa · Al-Noor General · 2 Jun 2026</span></div><svg class="ic s muted"><use href="#i-lock"/></svg></div>
+        <div class="btns"><span class="btn s">End emergency access</span></div>
+      </div>
+      <p class="note"><span class="req">FR-EMG-05/06</span> No add / amend controls rendered. Full-record scope under review <span class="req">A-1</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f5-5" style="grid-area:2/3">
+      <figcaption><b>5.5</b>Patient not found<span class="who">Unregistered doctor</span><code>/emergency/patient</code></figcaption>
+      <div class="screen" data-shell="emg">
+        <div class="empty">
+          <div class="ring neu"><svg class="ic l"><use href="#i-search"/></svg></div>
+          <h3>Patient not found</h3>
+          <p>No record matches <span class="mono strong">29912010104471</span>. Check the number against the patient's documents.</p>
+          <span class="btn s" style="margin-top:16px">Try again</span>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-EMG-04</span></p>
+    </figure>
+
+  </div></div>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 6 · Search & request                                           -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-6">
+  <header class="fh"><span class="fnum">6</span><div>
+    <h2>Resource search &amp; request</h2>
+    <p>Visitor, Patient, eligible staff · <span class="req">FR-SRCH-01…04</span> <span class="req">FR-REQ-01…04, 11</span> Anyone can search; only signed-in eligible users can request. Requested quantity is held.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c6" style="--cols:4">
+
+    <figure class="fr" id="f6-1" style="grid-area:1/1">
+      <figcaption><b>6.1</b>Resources · public<span class="who">Visitor / family</span><code>/resources</code></figcaption>
+      <div class="screen" data-shell="public">
+        <h3 class="t">Find available resources</h3>
+        <p class="st">Live availability across participating hospitals.</p>
+        <div class="seg"><span class="on"><svg class="ic"><use href="#i-drop"/></svg>Blood</span><span><svg class="ic"><use href="#i-bed"/></svg>ICU beds</span><span><svg class="ic"><use href="#i-baby"/></svg>Incubators</span></div>
+        <div class="g2">
+          <div class="fld"><label>Blood group</label><div class="in sel">O−</div></div>
+          <div class="fld"><label>Hospital</label><div class="in sel">Any hospital</div></div>
+        </div>
+        <div class="small muted mb">3 hospitals</div>
+        <div class="rc"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O−</span><div class="tx"><b>Al-Noor General Hospital</b><span class="lnk">Sign in to request</span></div><div class="q"><b>6</b><span>available</span></div></div>
+        <div class="rc"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O−</span><div class="tx"><b>City Children's Hospital</b><span class="lnk">Sign in to request</span></div><div class="q"><b>3</b><span>available</span></div></div>
+        <div class="rc"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O−</span><div class="tx"><b>Nile Medical Center</b><span class="lnk">Sign in to request</span></div><div class="q"><b>1</b><span>available</span></div></div>
+      </div>
+      <p class="note"><span class="req">FR-SRCH-02</span> Available = total − held. <span class="req">NFR-PRV-02</span> No patient data. Exact vs compatible blood match <span class="req">A-11</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f6-2" style="grid-area:1/2">
+      <figcaption><b>6.2</b>Resources · signed in<span class="who">Patient</span><code>/resources</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="search" data-user="HK">
+        <h3 class="t">Resources</h3>
+        <div class="seg mt"><span class="on"><svg class="ic"><use href="#i-drop"/></svg>Blood</span><span><svg class="ic"><use href="#i-bed"/></svg>ICU beds</span><span><svg class="ic"><use href="#i-baby"/></svg>Incubators</span></div>
+        <div class="g2">
+          <div class="fld"><label>Blood group</label><div class="in sel">O−</div></div>
+          <div class="fld"><label>Hospital</label><div class="in sel">Any hospital</div></div>
+        </div>
+        <div class="rc"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O−</span><div class="tx"><b>Al-Noor General</b><span>updated 10:40</span></div><div class="q"><b>6</b><span>avail.</span></div><span class="btn p sm">Request</span></div>
+        <div class="rc"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O−</span><div class="tx"><b>City Children's</b><span>updated 09:15</span></div><div class="q"><b>3</b><span>avail.</span></div><span class="btn p sm">Request</span></div>
+        <div class="rc"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O−</span><div class="tx"><b>Nile Medical Center</b><span>updated 11:02</span></div><div class="q"><b>1</b><span>avail.</span></div><span class="btn p sm">Request</span></div>
+      </div>
+      <p class="note"><span class="req">FR-SRCH-03</span> “Request” only for signed-in, eligible users. Eligibility definition <span class="req">A-12</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f6-3" style="grid-area:1/3">
+      <figcaption><b>6.3</b>Request resource<span class="who">Patient</span><code>modal</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="search" data-user="HK">
+        <div class="scrim"><div class="skel" style="width:50%"></div><div class="skel" style="width:80%"></div>
+          <div class="dlg">
+            <h4 class="t">Request resource</h4>
+            <div class="rc" style="background:var(--subtle)"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O−</span><div class="tx"><b>Al-Noor General Hospital</b><span>Providing hospital</span></div><div class="q"><b>6</b><span>avail.</span></div></div>
+            <div class="g2">
+              <div class="fld"><label>Quantity (units) <i>*</i></label><div class="qty"><span>−</span><b>2</b><span>+</span></div></div>
+              <div class="fld"><label>Admitted at <i>*</i></label><div class="in sel">Nile Medical Center</div></div>
+            </div>
+            <div class="cb on">I've discussed this request with my doctor or nurse.</div>
+            <div class="ban b-info mt"><svg class="ic"><use href="#i-info"/></svg><div>2&nbsp;units are held while Nile Medical Center and Al-Noor General review the request.</div></div>
+            <div class="btns" style="margin-top:0"><span class="btn s">Cancel</span><span class="btn p"><svg class="ic"><use href="#i-send"/></svg>Send request</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-REQ-01/03</span> Quantity re-checked on submit.</p>
+    </figure>
+
+    <figure class="fr" id="f6-4" style="grid-area:1/4">
+      <figcaption><b>6.4</b>My Requests<span class="who">Patient</span><code>/requests</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="requests" data-user="HK">
+        <h3 class="t">My requests</h3>
+        <div class="card sel mt">
+          <div class="row between"><span class="mono strong">REQ-1042</span><span class="chip c-info">Sent</span></div>
+          <div class="row mt" style="margin-top:6px"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O− × 2</span><span class="small">from <b class="strong">Al-Noor General Hospital</b></span></div>
+          <div class="steps"><span class="s done">Sent</span><span class="s cur">Nile Medical<br>(your hospital)</span><span class="s">Al-Noor<br>General</span><span class="s">Approved</span></div>
+          <div class="small muted">Sent 2 Dec, 11:20 · 2&nbsp;units held</div>
+        </div>
+        <table class="tbl"><tbody>
+          <tr><td class="mono">REQ-1031</td><td><span class="rb icu"><svg class="ic"><use href="#i-bed"/></svg>ICU × 1</span></td><td><span class="chip c-err">Rejected</span></td></tr>
+          <tr><td class="mono">REQ-1027</td><td><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>A+ × 1</span></td><td><span class="chip c-ok">Approved</span></td></tr>
+        </tbody></table>
+      </div>
+      <p class="note"><span class="req">FR-REQ-04/11</span> Status Sent; quantity held. Cancel / hold expiry undefined <span class="req">A-8</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f6-5" style="grid-area:2/4">
+      <figcaption><b>6.5</b>Resource unavailable<span class="who">Patient</span><code>modal</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="search" data-user="HK">
+        <div class="scrim"><div class="skel" style="width:55%"></div>
+          <div class="dlg">
+            <h4 class="t">Request resource</h4>
+            <div class="ban b-err"><svg class="ic"><use href="#i-alert"/></svg><div><b>Resource unavailable</b>Only 6&nbsp;units of O− are available at Al-Noor General Hospital. Your request was not created.</div></div>
+            <div class="fld err"><label>Quantity (units)</label><div class="qty" style="border-color:var(--err)"><span>−</span><b>8</b><span>+</span></div><div class="msg">6&nbsp;available</div></div>
+            <div class="btns"><span class="btn s">Search other hospitals</span><span class="btn p">Change quantity</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-REQ-03</span> Nothing is held.</p>
+    </figure>
+
+  </div></div>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 7 · Two-stage approval                                         -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-7">
+  <header class="fh"><span class="fnum">7</span><div>
+    <h2>Two-stage request approval</h2>
+    <p>Requesting &amp; providing coordinators · <span class="req">FR-REQ-02, 05…10</span> Hold on Sent, release on Rejected, deduct on Approved. Any rejection releases the hold and notifies the requester.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c7" style="--cols:4">
+
+    <figure class="fr" id="f7-1" style="grid-area:1/1">
+      <figcaption><b>7.1</b>Patients' Needs<span class="who">Requesting coordinator</span><code>/needs</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="needs" data-user="TS" data-hosp="Nile Medical" data-badge="2">
+        <h3 class="t">Patients' needs</h3>
+        <p class="st" style="margin-bottom:0">Requests from patients admitted here. Confirm, then forward.</p>
+        <div class="tabs"><span class="on">Pending (2)</span><span>Done</span></div>
+        <div class="card sel">
+          <div class="row between"><span class="mono strong">REQ-1042</span><span class="chip c-info">Sent · 11:20</span></div>
+          <div class="strong mt" style="margin-top:6px">Hoda Kamal · 28 · F</div>
+          <div class="row" style="margin-top:4px"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O− × 2</span><span class="small muted">from Al-Noor General Hospital</span></div>
+          <div class="cb on mt">Patient is still admitted at Nile Medical Center</div>
+          <div class="btns" style="margin-top:6px"><span class="btn do sm">Reject</span><span class="btn p sm">Approve &amp; forward</span></div>
+        </div>
+        <div class="card"><div class="row between"><span class="mono">REQ-1045</span><span class="rb icu"><svg class="ic"><use href="#i-bed"/></svg>ICU × 1</span><span class="small muted">Ahmed Saleh</span><svg class="ic s muted"><use href="#i-chev"/></svg></div></div>
+      </div>
+      <p class="note"><span class="req">FR-REQ-05</span> Approve is disabled until the admission check is ticked. Reject → hold released, requester notified <span class="req">FR-REQ-08</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f7-5" style="grid-area:2/1">
+      <figcaption><b>7.1b</b>Request for patient without account<span class="who">Requesting coordinator</span><code>/requests/new</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="requests" data-user="TS" data-hosp="Nile Medical">
+        <h3 class="t">New request for a patient</h3>
+        <p class="st">For patients without an account.</p>
+        <div class="g3">
+          <div class="fld" style="grid-column:span 2"><label>Patient name <i>*</i></label><div class="in">Sami Rashed</div></div>
+          <div class="fld"><label>Age <i>*</i></label><div class="in">52</div></div>
+        </div>
+        <div class="fld"><label>Condition <i>*</i></label><div class="in ta">Post-op respiratory failure, needs ventilation.</div></div>
+        <div class="seg"><span><svg class="ic"><use href="#i-drop"/></svg>Blood</span><span class="on"><svg class="ic"><use href="#i-bed"/></svg>ICU bed</span><span><svg class="ic"><use href="#i-baby"/></svg>Incubator</span></div>
+        <div class="g3">
+          <div class="fld" style="grid-column:span 2"><label>Providing hospital <i>*</i></label><div class="in sel">Al-Noor General · 2 avail.</div></div>
+          <div class="fld"><label>Quantity</label><div class="in">1</div></div>
+        </div>
+        <span class="btn p w"><svg class="ic"><use href="#i-send"/></svg>Send to providing hospital</span>
+      </div>
+      <p class="note"><span class="req">FR-REQ-02/06</span> Skips Patients' Needs; goes straight to Incoming Requests.</p>
+    </figure>
+
+    <figure class="fr" id="f7-2" style="grid-area:1/2">
+      <figcaption><b>7.2</b>Incoming Requests<span class="who">Providing coordinator</span><code>/incoming</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="incoming" data-user="ON" data-hosp="Al-Noor General" data-badge="1">
+        <h3 class="t">Incoming requests</h3>
+        <div class="tabs"><span class="on">Pending (1)</span><span>Done</span></div>
+        <div class="card sel">
+          <div class="row between"><span class="mono strong">REQ-1042</span><span class="chip c-teal">Approved by requesting hospital</span></div>
+          <dl class="kv mt"><dt>From</dt><dd>Nile Medical Center</dd><dt>Resource</dt><dd><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O− × 2</span></dd><dt>Patient</dt><dd>Hoda Kamal · 28 · F</dd><dt>National ID</dt><dd class="mono">29802110100562</dd></dl>
+          <div class="small muted mt">O− stock · 8 total</div>
+          <div class="stock"><i style="width:50%;background:var(--p600)"></i><i style="width:25%;background:var(--warnB)"></i></div>
+          <div class="row small muted" style="gap:12px"><span><b class="strong">6</b> available</span><span><b class="strong">2</b> held by this request</span></div>
+          <div class="btns"><span class="btn do sm">Reject</span><span class="btn p sm">Approve</span></div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-REQ-06/07</span> Includes hospital and patient data. Requests listed in order received <span class="req">FR-REQ-10</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f7-3" style="grid-area:1/3">
+      <figcaption><b>7.3</b>Confirm approval<span class="who">Providing coordinator</span><code>modal</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="incoming" data-user="ON" data-hosp="Al-Noor General" data-badge="1">
+        <div class="scrim"><div class="skel" style="width:60%"></div><div class="skel" style="width:40%"></div>
+          <div class="dlg">
+            <h4 class="t">Approve REQ-1042?</h4>
+            <table class="tbl"><thead><tr><th>O− stock</th><th class="n">Now</th><th class="n">After</th></tr></thead><tbody>
+              <tr><td>Total</td><td class="n">8</td><td class="n strong">6</td></tr>
+              <tr><td>Held</td><td class="n">2</td><td class="n strong">0</td></tr>
+            </tbody></table>
+            <div class="ban b-neu mt"><svg class="ic"><use href="#i-info"/></svg><div>Stock is re-checked when you confirm. If it reaches 0, the resource leaves search.</div></div>
+            <div class="btns" style="margin-top:0"><span class="btn s">Cancel</span><span class="btn p">Approve &amp; deduct</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-REQ-09</span> <span class="req">FR-RES-07/08</span> <span class="req">NFR-INT-02</span> Atomic with the status change.</p>
+    </figure>
+
+    <figure class="fr" id="f7-4" style="grid-area:1/4">
+      <figcaption><b>7.4</b>Request approved<span class="who">Requester</span><code>/requests/REQ-1042</code></figcaption>
+      <div class="screen" data-shell="app" data-role="patient" data-nav="requests" data-user="HK" data-badge="1">
+        <div class="toast"><svg class="ic"><use href="#i-check"/></svg>REQ-1042 approved by Al-Noor General Hospital</div>
+        <div class="row between"><span class="mono strong">REQ-1042</span><span class="chip c-ok"><svg class="ic"><use href="#i-check"/></svg>Approved</span></div>
+        <div class="row mt" style="margin-top:6px"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>O− × 2</span><span class="small">from <b class="strong">Al-Noor General Hospital</b></span></div>
+        <div class="steps"><span class="s done">Sent</span><span class="s done">Nile Medical</span><span class="s done">Al-Noor General</span><span class="s ok cur">Approved</span></div>
+        <ul class="tl">
+          <li><time>11:20</time>Sent by you · 2&nbsp;units held</li>
+          <li><time>11:26</time>Approved by Nile Medical Center</li>
+          <li><time>11:41</time>Approved by Al-Noor General · 2&nbsp;units deducted</li>
+          <li class="tbd">Next: transfer coordination · not defined yet <span class="req">A-9</span></li>
+        </ul>
+      </div>
+      <p class="note"><span class="req">FR-REQ-09/11</span> Requesting hospital is notified too.</p>
+    </figure>
+
+  </div></div>
+</section>
+
+<!-- ================================================================== -->
+<!-- FLOW 8 · Resource management                                        -->
+<!-- ================================================================== -->
+<section class="flow" id="flow-8">
+  <header class="fh"><span class="fnum">8</span><div>
+    <h2>Resource management</h2>
+    <p>Resource Coordinator, Hospital Account · <span class="req">FR-RES-01…08</span> Adds and quantity edits need Hospital Account approval; deletes apply immediately; request deductions are automatic.</p>
+  </div></header>
+  <div class="scroller"><div class="canvas" id="c8" style="--cols:4">
+
+    <figure class="fr" id="f8-1" style="grid-area:1/1">
+      <figcaption><b>8.1</b>My Resources<span class="who">Coordinator</span><code>/my-resources</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="myres" data-user="ON" data-hosp="Al-Noor General">
+        <div class="row between"><h3 class="t">My resources</h3><span class="btn p sm"><svg class="ic"><use href="#i-plus"/></svg>Add</span></div>
+        <div class="row mt mb"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>Blood bank</span><span class="small muted">Assigned to you · Al-Noor General</span></div>
+        <table class="tbl"><thead><tr><th>Group</th><th class="n">Total</th><th class="n">Held</th><th class="n">Avail.</th><th></th></tr></thead><tbody>
+          <tr class="hover"><td class="strong">O−</td><td class="n">8</td><td class="n">2</td><td class="n strong">6</td><td><div class="acts"><svg class="ic"><use href="#i-pen"/></svg><svg class="ic"><use href="#i-trash"/></svg></div></td></tr>
+          <tr><td class="strong">O+</td><td class="n">14</td><td class="n">0</td><td class="n strong">14</td><td></td></tr>
+          <tr><td class="strong">B+</td><td class="n">5</td><td class="n">0</td><td class="n strong">5</td><td><span class="chip c-warn">Change pending</span></td></tr>
+          <tr><td class="strong">AB−</td><td class="n">2</td><td class="n">0</td><td class="n strong">2</td><td></td></tr>
+          <tr class="dim"><td>A+</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td><span class="chip c-neu">Not in search</span></td></tr>
+        </tbody></table>
+        <div class="small muted mt">Deductions from approved requests apply automatically.</div>
+      </div>
+      <p class="note"><span class="req">FR-RES-01…03</span> Only the coordinator assigned to the type can edit. Zero stock leaves search <span class="req">FR-RES-08</span>; soft “unavailable” state recommended <span class="req">A-7</span>.</p>
+    </figure>
+
+    <figure class="fr" id="f8-2" style="grid-area:1/2">
+      <figcaption><b>8.2</b>Edit quantity<span class="who">Coordinator</span><code>modal</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="myres" data-user="ON" data-hosp="Al-Noor General">
+        <div class="scrim"><div class="skel" style="width:45%"></div><div class="skel" style="width:75%"></div>
+          <div class="dlg">
+            <h4 class="t">Edit Blood B+</h4>
+            <dl class="kv mb"><dt>Current total</dt><dd>5&nbsp;units</dd></dl>
+            <div class="fld"><label>New total <i>*</i></label><div class="in focus">9</div></div>
+            <div class="fld"><label>Note for approver</label><div class="in">Donation drive, 1 Dec</div></div>
+            <div class="ban b-warn"><svg class="ic"><use href="#i-clock"/></svg><div>Goes to the Hospital Account for approval. Search keeps showing 5 until then.</div></div>
+            <div class="btns" style="margin-top:0"><span class="btn s">Cancel</span><span class="btn p">Submit for approval</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-RES-04</span> Same pattern for “Add resource” (type, subtype, quantity).</p>
+    </figure>
+
+    <figure class="fr" id="f8-3" style="grid-area:1/3">
+      <figcaption><b>8.3</b>Approvals · resource changes<span class="who">Hospital Account</span><code>/approvals?tab=resources</code></figcaption>
+      <div class="screen" data-shell="app" data-role="hospital" data-nav="approvals" data-user="AN" data-hosp="Al-Noor General" data-badge="2">
+        <h3 class="t">Approvals</h3>
+        <div class="tabs"><span>Employees (2)</span><span class="on">Resource changes (2)</span></div>
+        <div class="card sel">
+          <div class="row between"><span class="rb blood"><svg class="ic"><use href="#i-drop"/></svg>Blood B+</span><span class="small muted">11:02</span></div>
+          <div class="strong" style="margin:6px 0 2px">Quantity 5 → 9</div>
+          <div class="small muted">Omar Nabil · “Donation drive, 1 Dec”</div>
+          <div class="btns" style="margin-top:8px"><span class="btn do sm">Reject</span><span class="btn p sm">Approve</span></div>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="rb icu"><svg class="ic"><use href="#i-bed"/></svg>ICU bed</span><span class="small muted">10:15</span></div>
+          <div class="strong" style="margin:6px 0 2px">New resource · 2&nbsp;beds</div>
+          <div class="small muted">Hana Mahmoud</div>
+          <div class="btns" style="margin-top:8px"><span class="btn do sm">Reject</span><span class="btn p sm">Approve</span></div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-RES-05</span> Reject notifies the coordinator; nothing changes.</p>
+    </figure>
+
+    <figure class="fr" id="f8-4" style="grid-area:1/4">
+      <figcaption><b>8.4</b>Change applied<span class="who">Coordinator</span><code>/my-resources</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="myres" data-user="ON" data-hosp="Al-Noor General" data-badge="1">
+        <div class="toast"><svg class="ic"><use href="#i-check"/></svg>Approved: Blood B+ 5 → 9 · now in search</div>
+        <div class="row between"><h3 class="t">My resources</h3><span class="btn p sm"><svg class="ic"><use href="#i-plus"/></svg>Add</span></div>
+        <table class="tbl mt"><thead><tr><th>Group</th><th class="n">Total</th><th class="n">Held</th><th class="n">Avail.</th></tr></thead><tbody>
+          <tr><td class="strong">O−</td><td class="n">8</td><td class="n">2</td><td class="n strong">6</td></tr>
+          <tr><td class="strong">O+</td><td class="n">14</td><td class="n">0</td><td class="n strong">14</td></tr>
+          <tr class="hl"><td class="strong">B+</td><td class="n">9</td><td class="n">0</td><td class="n strong">9</td></tr>
+          <tr><td class="strong">AB−</td><td class="n">2</td><td class="n">0</td><td class="n strong">2</td></tr>
+        </tbody></table>
+      </div>
+      <p class="note"><span class="req">FR-RES-05</span> Public list updated; coordinator notified.</p>
+    </figure>
+
+    <figure class="fr" id="f8-5" style="grid-area:2/2">
+      <figcaption><b>8.5</b>Delete resource<span class="who">Coordinator</span><code>modal</code></figcaption>
+      <div class="screen" data-shell="app" data-role="coord" data-nav="myres" data-user="ON" data-hosp="Al-Noor General">
+        <div class="scrim"><div class="skel" style="width:50%"></div>
+          <div class="dlg" style="text-align:center">
+            <div class="ring err" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin:4px auto 10px"><svg class="ic"><use href="#i-trash"/></svg></div>
+            <h4 class="t">Delete Blood AB−?</h4>
+            <p class="small muted" style="margin:0 auto;max-width:250px">This takes effect immediately and removes it from public search. No approval is needed.</p>
+            <div class="btns" style="justify-content:center"><span class="btn s">Cancel</span><span class="btn d">Delete resource</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="req">FR-RES-06</span> Asymmetry with “add needs approval” to confirm <span class="req">A-8</span>.</p>
+    </figure>
+
+  </div></div>
+</section>
+
+<div style="height:60px"></div>
+
+<script>
+/* ---------- App shell injection (keeps frame markup focused on content) ---------- */
+const NAV = {
+  patient:  [['record','file','My Record'],['amend','pen','Pending Amendments'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']],
+  nurse:    [['lookup','idcard','Patient Lookup'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']],
+  doctor:   [['lookup','idcard','Patient Lookup'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']],
+  coord:    [['myres','box','My Resources'],['needs','heart',"Patients' Needs"],['incoming','inbox','Incoming Requests'],['search','search','Resources'],['requests','list','My Requests'],['notif','bell','Notifications']],
+  hospital: [['approvals','usercheck','Approvals'],['hospital','building','Hospital info'],['notif','bell','Notifications']],
+  admin:    [['approvals','shield','Approvals'],['notif','bell','Notifications']]
+};
+const ic = (n, c = '') => `<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const LOGO = `<span class="logo"><span class="mark">${ic('plus')}</span>Medical Cave</span>`;
+const ARR = `<span class="arr">${ic('arrowur')}</span>`;
+document.querySelectorAll('.screen').forEach(s => {
+  const d = s.dataset, inner = s.innerHTML;
+  if (d.shell === 'app') {
+    const rail = NAV[d.role].map(([k, i, l]) => `<span class="ri${k === d.nav ? ' on' : ''}" title="${l}">${ic(i)}</span>`).join('');
+    s.innerHTML =
+      `<div class="bar">${LOGO}<span class="sp"></span>` +
+      (d.hosp ? `<span class="hosp">${ic('building')}${d.hosp}</span>` : '') +
+      `<span class="bell">${ic('bell')}${d.badge ? `<em>${d.badge}</em>` : ''}</span>` +
+      `<span class="av">${d.user || ''}</span></div>` +
+      `<div class="shell"><nav class="rail">${rail}</nav><div class="main">${inner}</div></div>`;
+  } else if (d.shell === 'public') {
+    s.innerHTML = `<div class="bar">${LOGO}<span class="sp"></span><span class="toplink">Resources</span><span class="btn d sm">${ic('siren','s')}Emergency</span><span class="btn p sm has-arr">Sign in${ARR}</span></div><div class="pubmain">${inner}</div>`;
+    // Public pages: primary CTAs carry the green arrow, as on the Medical Cave home page
+    s.querySelectorAll('.pubmain .btn.p').forEach(b => { b.classList.add('has-arr'); b.insertAdjacentHTML('beforeend', ARR); });
+  } else if (d.shell === 'emg') {
+    s.innerHTML = `<div class="bar emg">${LOGO}<span class="sp"></span><span class="tag">${ic('lock','s')}Emergency · read-only · logged</span></div><div class="pubmain">${inner}</div>`;
+  }
+});
+
+/* ---------- Connectors: [from, to, label, route, kind] ----------
+   route: h = right edge → left edge · down = bottom-centre ↓ then → into left edge
+          up = right edge → then ↑ into bottom-centre · v = straight down       */
+const EDGES = {
+  c1: [['f1-1','f1-2','Patient','h'],['f1-2','f1-3','Valid','h'],['f1-3','t1-a','','h'],
+       ['f1-1','f1-4','Employee','down'],['f1-4','f1-5','Valid','h'],['f1-5','f1-6','Hospital notified','h'],
+       ['f1-6','f1-7','Doctor','h'],['f1-7','f1-8','Activate','h'],
+       ['f1-1','f1-9','Hospital','down'],['f1-9','f1-10','Valid','h'],['f1-10','t1-b','Approve','h']],
+  c2: [['f2-1','t2-1','Success','h'],['f2-1','t2-2','','h'],['f2-1','t2-3','','h'],['f2-1','t2-4','','h'],['f2-1','t2-5','','h'],
+       ['f2-1','f2-2','Failed','down','err'],
+       ['f2-1','t2-6','Links','h','alt'],['f2-1','t2-7','','h','alt'],['f2-1','t2-8','','h','alt']],
+  c3: [['f3-1','f3-2','Bell','h'],['f3-2','f3-3','Review','h'],['f3-3','f3-4','Approve','h'],['f3-3','f3-5','Reject','down','err']],
+  c4: [['f4-1','f4-2','Found','h'],['f4-2','f4-3','Add entry','h'],['f4-3','f4-4','Valid → save','h'],
+       ['f4-2','f4-5','Amend (doctor)','down'],['f4-5','f4-6','Send','h'],['f4-6','f4-7','Patient decides','h'],
+       ['f4-1','f4-8','Not found','down','alt'],['f4-8','f4-9','Create','h'],
+       ['f4-1','f4-10','Other roles','down','err']],
+  c5: [['f5-1','f5-2','Yes','h'],['f5-1','t5-1','No','v','alt'],['f5-2','f5-3','Found','h'],['f5-3','f5-4','View record','h'],
+       ['f5-2','f5-5','Not found','down','err']],
+  c6: [['f6-1','f6-2','Sign in','h'],['f6-2','f6-3','Request','h'],['f6-3','f6-4','In stock','h'],['f6-3','f6-5','Not enough','down','err']],
+  c7: [['f7-1','f7-2','Approve & forward','h'],['f7-2','f7-3','Approve','h'],['f7-3','f7-4','Confirm','h'],['f7-5','f7-2','Direct','up']],
+  c8: [['f8-1','f8-2','Edit / add','h'],['f8-2','f8-3','Submit','h'],['f8-3','f8-4','Approve','h'],['f8-1','f8-5','Delete','down','err']]
+};
+const wireColors = () => {
+  const cs = getComputedStyle(document.documentElement);
+  return { main: cs.getPropertyValue('--wire-main').trim(), alt: cs.getPropertyValue('--wire-alt').trim(), err: cs.getPropertyValue('--wire-err').trim() };
+};
+const NS = 'http://www.w3.org/2000/svg';
+
+function rel(el, cv) {
+  const a = el.getBoundingClientRect(), b = cv.getBoundingClientRect();
+  return { l:a.left-b.left, t:a.top-b.top, r:a.right-b.left, b:a.bottom-b.top, w:a.width, h:a.height };
+}
+const anchorY = x => x.t + Math.min(56, x.h / 2);
+
+function draw() {
+  const COLORS = wireColors();
+  for (const [cid, list] of Object.entries(EDGES)) {
+    const cv = document.getElementById(cid);
+    cv.querySelectorAll(':scope > .wires, :scope > .wl').forEach(n => n.remove());
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'wires');
+    svg.setAttribute('width', cv.scrollWidth); svg.setAttribute('height', cv.scrollHeight);
+    svg.innerHTML = '<defs>' + Object.entries(COLORS).map(([k, c]) =>
+      `<marker id="m-${cid}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+    for (const [from, to, label, route = 'h', kind = 'main'] of list) {
+      const s = rel(document.getElementById(from), cv), t = rel(document.getElementById(to), cv);
+      let d, lx, ly;
+      if (route === 'h') {
+        const x1 = s.r, y1 = anchorY(s), x2 = t.l - 1, y2 = anchorY(t);
+        if (Math.abs(y1 - y2) < 2) { d = `M${x1} ${y1}H${x2}`; lx = (x1 + x2) / 2; ly = y1; }
+        else { const xm = x1 + 22; d = `M${x1} ${y1}H${xm}V${y2}H${x2}`; lx = (xm + x2) / 2; ly = y2; }
+      } else if (route === 'down') {
+        const x1 = s.l + s.w / 2, y1 = s.b, y2 = anchorY(t), x2 = t.l - 1;
+        d = `M${x1} ${y1}V${y2}H${x2}`; lx = (x1 + x2) / 2 + 40; ly = y2;
+      } else if (route === 'up') {
+        const x1 = s.r, y1 = anchorY(s), x2 = t.l + t.w / 2, y2 = t.b + 1;
+        d = `M${x1} ${y1}H${x2}V${y2}`; lx = (x1 + x2) / 2; ly = y1;
+      } else { // v
+        const x = s.l + Math.min(s.w, t.w) / 2, y1 = s.b, y2 = t.t - 1;
+        d = `M${x} ${y1}V${y2}`; lx = x; ly = (y1 + y2) / 2;
+      }
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', COLORS[kind]); p.setAttribute('stroke-width', '2');
+      p.setAttribute('stroke-linejoin', 'round');
+      if (kind !== 'main') p.setAttribute('stroke-dasharray', '6 5');
+      p.setAttribute('marker-end', `url(#m-${cid}-${kind})`);
+      svg.appendChild(p);
+      if (label) {
+        const l = document.createElement('div');
+        l.className = 'wl' + (kind !== 'main' ? ' ' + kind : '');
+        l.textContent = label; l.style.left = lx + 'px'; l.style.top = ly + 'px';
+        cv.appendChild(l);
+      }
+    }
+    cv.prepend(svg);
+  }
+}
+window.addEventListener('load', draw);
+
+/* ---------- Global theme switch ---------- */
+const themeBtns = document.querySelectorAll('[data-set-theme]');
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)));
+  themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  draw();
+}
+function setTheme(t, userAction) {
+  if (userAction) {
+    if (t === document.documentElement.getAttribute('data-theme')) return;   // re-clicking the active option does nothing
+    try { localStorage.setItem('ui-flows-theme', t); } catch (e) {}
+  }
+  // One crossfade for the whole page; instant when unsupported or reduced motion is on
+  if (userAction && document.startViewTransition && !reduceMotion.matches) document.startViewTransition(() => applyTheme(t));
+  else applyTheme(t);
+}
+themeBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.setTheme, true)));
+applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+// Until the user picks a theme, keep following the OS setting live
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+  let saved = null; try { saved = localStorage.getItem('ui-flows-theme'); } catch (err) {}
+  if (!saved) setTheme(e.matches ? 'dark' : 'light', false);
+});
+// Routes cut off with an ellipsis show in full on hover
+document.querySelectorAll('.fr figcaption code').forEach(c => { if (c.scrollWidth > c.clientWidth) c.title = c.textContent; });
+// Each flow header shows its screen count
+document.querySelectorAll('.flow').forEach(f => { const n = f.querySelectorAll('.fr').length; f.querySelector('.fh h2').insertAdjacentHTML('beforeend', `<span class="cnt">${n} screens</span>`); });
+window.addEventListener('resize', draw);
+if (document.fonts) document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
